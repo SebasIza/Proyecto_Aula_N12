@@ -9,6 +9,10 @@ package modelo;
  * @author sebaa
  */
 public abstract class Paquete {
+    
+    
+    
+    
     private int id;
     private String nombreP;
 
