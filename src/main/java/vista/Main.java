@@ -6,7 +6,9 @@ package vista;
 
 import controlador.ClienteControlador;
 import controlador.ConexionBDD;
+import controlador.DestinoControlador;
 import modelo.Cliente;
+import modelo.Destino;
 
 /**
  *
@@ -17,9 +19,15 @@ public class Main {
         ConexionBDD c=new ConexionBDD();
         c.conectar();
         
-        Cliente mod = new Cliente();
-        ClienteVista view = new ClienteVista();
-        ClienteControlador control = new ClienteControlador(mod, view);
+        
+//        Cliente mod = new Cliente();
+//        ClienteVista view = new ClienteVista();
+//        ClienteControlador control = new ClienteControlador(mod, view);
+//        control.iniciar();
+        
+        Destino mod = new Destino();
+        DestinoVista view = new DestinoVista();
+        DestinoControlador control = new DestinoControlador(mod, view);
         control.iniciar();
     }
 }

@@ -160,9 +160,9 @@ public class Cliente {
             while (res.next()) {
                 String[] listaClientes = new String[7];
                 listaClientes[0] = res.getInt("id_cliente") + "";
-                listaClientes[1] = res.getString("nombre_cliente");
-                listaClientes[2] = res.getString("email");
-                listaClientes[3] = res.getString("telefono") + "";
+                listaClientes[1] = res.getString("nombre");
+                listaClientes[2] = res.getString("correo");
+                listaClientes[3] = res.getString("telefono");
                 listaClientes[4] = res.getString("cedula");
                 listaClientes[5] = res.getString("direccion");
                 listaClientes[6] = res.getString("estado");
@@ -178,4 +178,35 @@ public class Cliente {
         }
         return lregistros;
     }
+
+    public boolean modificarCliente() {
+        String sentenciaSQL = "{call sp_modificar_cliente(?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
+            ejecutar.setInt(1, id);
+            ejecutar.setString(2, nombre);
+            ejecutar.setString(3, email);
+            ejecutar.setString(4, telefono);
+            ejecutar.setString(5, cedula);
+            ejecutar.setString(6, direccion);
+            ejecutar.execute();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error al modificar cliente: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean cambiarEstado(String nuevoEstado) {
+        String sentenciaSQL = "{call sp_cambiar_estado_cliente(?, ?)}";
+        try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
+            ejecutar.setInt(1, id);
+            ejecutar.setString(2, nuevoEstado);
+            ejecutar.execute();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error al cambiar estado: " + e.getMessage());
+            return false;
+        }
+    }
+
 }

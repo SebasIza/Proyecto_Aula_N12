@@ -22,7 +22,7 @@ public class ConexionBDD {
             Class.forName("com.mysql.jdbc.Driver");
             //Parámetros de conexión url/usuario/clave en mysql
 
-            conexion=DriverManager.getConnection("jdbc:mysql://localhost/cotizacionviaje?autoReconnect=true&useSSL=false","root","basededatos");
+            conexion=DriverManager.getConnection("jdbc:mysql://localhost/cotizacionviaje2?autoReconnect=true&useSSL=false","root","basededatos");
 
             //conexion=DriverManager.getConnection("jdbc:mysql://localhost/facturero?autoReconnect=true&useSSL=false","root","Tiepo10Seguro");
 
