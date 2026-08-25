@@ -20,7 +20,7 @@ import java.util.List;
  * @author sebaa
  */
 public class Cotizacion {
-    
+
     //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
     ConexionBDD conectar = new ConexionBDD();
     //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
@@ -29,7 +29,7 @@ public class Cotizacion {
     PreparedStatement ejecutar;
     //OBTENER RESULTADOS DE LA CONSULTA
     ResultSet resultado;
-    
+
     private int idCotizacion;
     private Cliente cliente;
     private Usuario usuario;
@@ -121,7 +121,7 @@ public class Cotizacion {
     public String toString() {
         return "Cotizacion{" + "idCotizacion=" + idCotizacion + ", cliente=" + cliente + ", usuario=" + usuario + ", destino=" + destino + ", paquete=" + paquete + ", fecha=" + fecha + ", dias=" + dias + ", detalle=" + detalle + '}';
     }
-    
+
     public ArrayList<String[]> obtenerClientes() {
         ArrayList<String[]> lregistros = new ArrayList<>();
         String sentenciaSQL = "{call sp_consultar_clientes()}";
@@ -145,4 +145,75 @@ public class Cotizacion {
         }
         return lregistros;
     }
+
+    // Obtener lista de destinos para el combo
+    public ArrayList<String[]> obtenerDestinos() {
+        ArrayList<String[]> lista = new ArrayList<>();
+        String sql = "{call sp_consultar_destinos()}";
+
+        try (CallableStatement ejecutar = conectado.prepareCall(sql); ResultSet res = ejecutar.executeQuery()) {
+
+            while (res.next()) {
+                String[] registro = new String[2];
+                registro[0] = res.getInt(1) + "";    // Columna 1: id_destino
+                registro[1] = res.getString(2);       // Columna 2: nombre
+                lista.add(registro);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al consultar destinos: " + e.getMessage());
+        }
+        return lista;
+    }
+
+    // Obtener actividades filtradas por ID de destino
+    public ArrayList<String[]> obtenerActividadesPorDestino(int idDestino) {
+    ArrayList<String[]> lista = new ArrayList<>();
+    String sql = "{call sp_consultar_actividades_por_destino(?)}";
+
+    try (CallableStatement ejecutar = conectado.prepareCall(sql)) {
+        ejecutar.setInt(1, idDestino);
+        try (ResultSet res = ejecutar.executeQuery()) {
+            while (res.next()) {
+                String[] registro = new String[3];
+                registro[0] = res.getInt(1) + "";    // Columna 1: id_actividad
+                registro[1] = res.getString(2);       // Columna 2: nombre
+                registro[2] = res.getDouble(3) + "";  // Columna 3: precio
+                lista.add(registro);
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Error al consultar actividades: " + e.getMessage());
+    }
+    return lista;
+    }
+
+    public double calcularSubtotal() {
+        double subtotal = 0;
+        if (detalle != null) {
+            for (DetalleCotizacion item : detalle) {
+                subtotal += item.getSubtotalFila();
+            }
+        }
+        return subtotal;
+    }
+
+    public double calcularIVA(boolean aplicaIVA) {
+        if (aplicaIVA) {
+            return calcularSubtotal() * 0.15; // 15% IVA
+        }
+        return 0.0;
+    }
+
+    public double calcularGanancia() {
+        return calcularSubtotal() * 0.10; // Margen de ganancia de la agencia
+    }
+
+    public double calcularTotal(boolean aplicaIVA) {
+        double totalBase = calcularSubtotal() + calcularIVA(aplicaIVA) + calcularGanancia();
+        if (paquete != null) {
+            return paquete.calcularTotal(totalBase);
+        }
+        return totalBase;
+    }
+
 }

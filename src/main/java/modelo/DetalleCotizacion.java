@@ -9,5 +9,84 @@ package modelo;
  * @author sebaa
  */
 public class DetalleCotizacion {
+    private int idDetalle;
+    private int dia;
+    private int cantidadPersona;
+    private double precioUnitario;
+    private double subtotalFila;
+    private Actividad actividad;
+
+    public DetalleCotizacion() {
+    }
+
+    public DetalleCotizacion(int idDetalle, int dia, int cantidadPersona, double precioUnitario, double subtotalFila, Actividad actividad) {
+        this.idDetalle = idDetalle;
+        this.dia = dia;
+        this.cantidadPersona = cantidadPersona;
+        this.precioUnitario = precioUnitario;
+        this.subtotalFila = subtotalFila;
+        this.actividad = actividad;
+    }
+
+    public int getIdDetalle() {
+        return idDetalle;
+    }
+
+    public void setIdDetalle(int idDetalle) {
+        this.idDetalle = idDetalle;
+    }
+
+    public int getDia() {
+        return dia;
+    }
+
+    public void setDia(int dia) {
+        this.dia = dia;
+    }
+
+    public int getCantidadPersona() {
+        return cantidadPersona;
+    }
+
+    public void setCantidadPersona(int cantidadPersona) {
+        this.cantidadPersona = cantidadPersona;
+    }
+
+    public double getPrecioUnitario() {
+        return precioUnitario;
+    }
+
+    public void setPrecioUnitario(double precioUnitario) {
+        this.precioUnitario = precioUnitario;
+    }
+
+    public double getSubtotalFila() {
+        return subtotalFila;
+    }
+
+    public void setSubtotalFila(double subtotalFial) {
+        this.subtotalFila = subtotalFial;
+    }
+
+    public Actividad getActividad() {
+        return actividad;
+    }
+
+    public void setActividad(Actividad actividad) {
+        this.actividad = actividad;
+    }
+
+    @Override
+    public String toString() {
+        return "DetalleCotizacion{" + "idDetalle=" + idDetalle + ", dia=" + dia + ", cantidadPersona=" + cantidadPersona + ", precioUnitario=" + precioUnitario + ", subtotalFial=" + subtotalFila + ", actividad=" + actividad + '}';
+    }
+    
+    public double calcularSubtotalFila() {
+        this.subtotalFila = this.cantidadPersona * this.precioUnitario;
+        return this.subtotalFila;
+    }
+    
+
+    
     
 }
