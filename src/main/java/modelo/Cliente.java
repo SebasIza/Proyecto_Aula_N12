@@ -18,7 +18,7 @@ import javax.swing.JOptionPane;
  *
  * @author sebaa
  */
-public class Cliente {
+public class Cliente extends Persona{
 
     //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
     ConexionBDD conectar = new ConexionBDD();
@@ -29,88 +29,19 @@ public class Cliente {
     //OBTENER RESULTADOS DE LA CONSULTA
     ResultSet resultado;
 
-    private int id;
-    private String nombre;
-    private String email;
-    private String telefono;
-    private String cedula;
-    private String direccion;
-    private String estado;
-
     public Cliente() {
     }
 
-    public Cliente(int id, String nombre, String email, String telefono, String cedula, String direccion, String estado) {
-        this.id = id;
-        this.nombre = nombre;
-        this.email = email;
-        this.telefono = telefono;
-        this.cedula = cedula;
-        this.direccion = direccion;
-        this.estado = estado;
+ 
+
+    public Cliente(int idPersona, String nombre, String email, String telefono, String cedula, String direccion, String estado) {
+        super( idPersona, nombre, email, telefono, cedula, direccion, estado);
+        
     }
 
-    public int getId() {
-        return id;
-    }
+    
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-
-    public String getCedula() {
-        return cedula;
-    }
-
-    public void setCedula(String cedula) {
-        this.cedula = cedula;
-    }
-
-    public String getDireccion() {
-        return direccion;
-    }
-
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    @Override
-    public String toString() {
-        return "Cliente{" + "conectar=" + conectar + ", conectado=" + conectado + ", ejecutar=" + ejecutar + ", resultado=" + resultado + ", id=" + id + ", nombre=" + nombre + ", email=" + email + ", telefono=" + telefono + ", cedula=" + cedula + ", direccion=" + direccion + ", estado=" + estado + '}';
-    }
-
+   
     //SP
     //MÉTODOS DE TRANSACCIONABILIDAD
     public int insertarClientes() {
@@ -120,11 +51,11 @@ public class Cliente {
         // El CallableStatement se cerrará automáticamente al finalizar la ejecución.
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
             // 1. Mapeo de parámetros de entrada (IN)          
-            ejecutar.setString(1, cedula);
-            ejecutar.setString(2, nombre);
-            ejecutar.setString(3, email);
-            ejecutar.setString(4, telefono);
-            ejecutar.setString(5, direccion);
+            ejecutar.setString(1, this.getCedula());
+            ejecutar.setString(2, this.getNombre());
+            ejecutar.setString(3, this.getEmail());
+            ejecutar.setString(4, this.getTelefono());
+            ejecutar.setString(5, this.getDireccion());
 
             // 2. Parámetro de salida (OUT idCliente)
             ejecutar.registerOutParameter(6, Types.INTEGER);
@@ -182,12 +113,11 @@ public class Cliente {
     public boolean modificarCliente() {
         String sentenciaSQL = "{call sp_modificar_cliente(?, ?, ?, ?, ?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ejecutar.setInt(1, id);
-            ejecutar.setString(2, nombre);
-            ejecutar.setString(3, email);
-            ejecutar.setString(4, telefono);
-            ejecutar.setString(5, cedula);
-            ejecutar.setString(6, direccion);
+            ejecutar.setInt(1, this.getIdPersona());
+            ejecutar.setString(2, this.getNombre());
+            ejecutar.setString(3, this.getEmail());
+            ejecutar.setString(4, this.getTelefono());
+            ejecutar.setString(5, this.getDireccion());
             ejecutar.execute();
             return true;
         } catch (SQLException e) {
@@ -199,7 +129,7 @@ public class Cliente {
     public boolean cambiarEstado(String nuevoEstado) {
         String sentenciaSQL = "{call sp_cambiar_estado_cliente(?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ejecutar.setInt(1, id);
+            ejecutar.setInt(1, this.getIdPersona());
             ejecutar.setString(2, nuevoEstado);
             ejecutar.execute();
             return true;

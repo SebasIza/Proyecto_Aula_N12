@@ -8,6 +8,6 @@ package controlador;
  *
  * @author sebaa
  */
-public class ProveedorControlador {
+public class DetalleCotizacionControlador {
     
 }

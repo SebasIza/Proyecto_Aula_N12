@@ -8,7 +8,7 @@ package modelo;
  *
  * @author sebaa
  */
-public class Usuario {
+public class Usuario extends Persona{
     private int idUsuario;
     private String username;
     private String password;
@@ -18,6 +18,7 @@ public class Usuario {
     }
 
     public Usuario(int idUsuario, String username, String password, String rol) {
+        super(idUsuario, rol, rol, rol, rol, rol, rol);
         this.idUsuario = idUsuario;
         this.username = username;
         this.password = password;

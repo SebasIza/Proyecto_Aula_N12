@@ -6,8 +6,10 @@ package vista;
 
 import controlador.ClienteControlador;
 import controlador.ConexionBDD;
+import controlador.CotizacionControlador;
 import controlador.DestinoControlador;
 import modelo.Cliente;
+import modelo.Cotizacion;
 import modelo.Destino;
 
 /**
@@ -15,19 +17,24 @@ import modelo.Destino;
  * @author sebaa
  */
 public class Main {
+
     public static void main(String[] args) {
-        ConexionBDD c=new ConexionBDD();
+        ConexionBDD c = new ConexionBDD();
         c.conectar();
-        
-        
-//        Cliente mod = new Cliente();
-//        ClienteVista view = new ClienteVista();
-//        ClienteControlador control = new ClienteControlador(mod, view);
-//        control.iniciar();
-        
-        Destino mod = new Destino();
-        DestinoVista view = new DestinoVista();
-        DestinoControlador control = new DestinoControlador(mod, view);
+
+        Cliente mod = new Cliente();
+        ClienteVista view = new ClienteVista();
+        ClienteControlador control = new ClienteControlador(mod, view);
         control.iniciar();
+
+//        Destino mod = new Destino();
+//        DestinoVista view = new DestinoVista();
+//        DestinoControlador control = new DestinoControlador(mod, view);
+//        control.iniciar();
+//        Cotizacion cmodelo = new Cotizacion();
+//        CotizacionVista cvista = new CotizacionVista();
+//        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
+//
+//        control.iniciar();
     }
 }

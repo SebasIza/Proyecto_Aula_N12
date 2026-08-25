@@ -43,8 +43,8 @@ public class PaqueteTodoIncluido extends Paquete {
     //Metodo de Regla de Negocio
     @Override
     public double calcularTotal(double subtotalItinerario) { //0.20%
-        return subtotalItinerario*porcentajeCobroExtra;
-        //return subtotalItinerario + (subtotalItinerario * porcentajeCobroExtra);
+        //return subtotalItinerario*porcentajeCobroExtra;
+        return subtotalItinerario + (subtotalItinerario * porcentajeCobroExtra);
     }
 
     

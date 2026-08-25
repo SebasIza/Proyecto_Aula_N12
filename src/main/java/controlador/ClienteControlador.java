@@ -74,7 +74,7 @@ public class ClienteControlador {
         int fila = cvista.getjTableClientes().getSelectedRow();
         if (fila >= 0) {
             int id = Integer.parseInt(cvista.getModelo().getValueAt(fila, 0).toString());
-            cmodelo.setId(id);
+            cmodelo.setIdPersona(id);
             cmodelo.setNombre(cvista.getTxtNombre());
             cmodelo.setCedula(cvista.getCedula());
             cmodelo.setDireccion(cvista.getTxtDireccion());
@@ -90,7 +90,7 @@ public class ClienteControlador {
         int fila = cvista.getjTableClientes().getSelectedRow();
         if (fila >= 0) {
             int id = Integer.parseInt(cvista.getModelo().getValueAt(fila, 0).toString());
-            cmodelo.setId(id);
+            cmodelo.setIdPersona(id);
             cmodelo.cambiarEstado("INACTIVO");
             cargarDatosTabla();
         }
