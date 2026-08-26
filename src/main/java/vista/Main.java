@@ -27,15 +27,15 @@ public class Main {
 //        ClienteControlador control = new ClienteControlador(mod, view);
 //        control.iniciar();
 
-//        Destino mod = new Destino();
-//        DestinoVista view = new DestinoVista();
-//        DestinoControlador control = new DestinoControlador(mod, view);
-//        control.iniciar();
-
-//
-        Cotizacion cmodelo = new Cotizacion();
-        CotizacionVista cvista = new CotizacionVista();
-        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
+        Destino mod = new Destino();
+        DestinoVista view = new DestinoVista();
+        DestinoControlador control = new DestinoControlador(mod, view);
         control.iniciar();
+
+
+//        Cotizacion cmodelo = new Cotizacion();
+//        CotizacionVista cvista = new CotizacionVista();
+//        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
+//        control.iniciar();
     }
 }

@@ -79,7 +79,7 @@ public class CotizacionControlador {
         }
     }
 
-    //al cambiar el destino recarga el combobox de actividades
+    //llena el combo de actividades con el destino elegido
     public void cargarActividadesCombo() {
         cvista.getCmbActividades().removeAllItems();
         int pos = cvista.getCmbDestinos().getSelectedIndex();
@@ -88,19 +88,23 @@ public class CotizacionControlador {
             int idDestino = Integer.parseInt(lDestinos.get(pos)[0]);
             this.lActividades = actividadModel.obtenerActividadesPorDestino(idDestino);
 
-            for (String[] actividad : lActividades) {
-                cvista.getCmbActividades().addItem(actividad[1]);
+            for (String[] act : lActividades) {
+                cvista.getCmbActividades().addItem(act[1]); // Muestra nombre
             }
         }
     }
 
-    //al seleccionar una actividad autocompletar su precio unitario
-    public void autocompletarPrecioActividad() {
+    //autocompleta el proveedor y el precio unitario
+    public void autocompletarDetallesActividad() {
         int pos = cvista.getCmbActividades().getSelectedIndex();
 
         if (pos >= 0 && lActividades != null && pos < lActividades.size()) {
-            String precio = lActividades.get(pos)[2];
-            cvista.setTxtPrecio(precio);
+            String[] actividad = lActividades.get(pos);
+            cvista.setTxtProveedor(actividad[2]); // proveedor
+            cvista.setTxtPrecio(actividad[3]);    // precio_unitario
+        } else {
+            cvista.setTxtProveedor("");
+            cvista.setTxtPrecio("");
         }
     }
 
@@ -151,14 +155,18 @@ public class CotizacionControlador {
     // Método iniciar
     public void iniciar() {
         cvista.getCmbClientes().addActionListener(e -> autocompletarCliente());
+        // Al cambiar el destino, se vuelven a cargar las actividades
         cvista.getCmbDestinos().addActionListener(e -> cargarActividadesCombo());
-        cvista.getCmbActividades().addActionListener(e -> autocompletarPrecioActividad());
+        // Al seleccionar una actividad, se llenan los campos de precio y proveedor
+        cvista.getCmbActividades().addActionListener(e -> autocompletarDetallesActividad());
         cvista.getBtnAgregar().addActionListener(e -> agregarDetalleTabla());
         cvista.getCbxIVA().addActionListener(e -> actualizarTotales());
         cvista.getSpnCantidad().addChangeListener(e -> calcularSubtotalDetalle());
+
         configurarTabla();
         cargarClientesCombo();
         cargarDestinosCombo();
+        cargarActividadesCombo(); // Carga inicial de actividades
         cargarFechaActual();
 
         cvista.setVisible(true);

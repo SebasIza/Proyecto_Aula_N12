@@ -98,10 +98,11 @@ public class Actividad {
             ejecutar.setInt(1, idDestino);
             try (ResultSet res = ejecutar.executeQuery()) {
                 while (res.next()) {
-                    String[] registro = new String[3];
-                    registro[0] = res.getInt(1) + "";    //id actividad
-                    registro[1] = res.getString(2);       //nombre
-                    registro[2] = res.getDouble(3) + "";  //precio unitario
+                    String[] registro = new String[4];
+                    registro[0] = res.getInt(1) + "";     //id actividad
+                    registro[1] = res.getString(2);       //nombre actividad
+                    registro[2] = res.getString(3);       //proveedor
+                    registro[3] = res.getDouble(4) + "";  //precio unitario
                     lista.add(registro);
                 }
             }
