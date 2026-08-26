@@ -122,70 +122,7 @@ public class Cotizacion {
         return "Cotizacion{" + "idCotizacion=" + idCotizacion + ", cliente=" + cliente + ", usuario=" + usuario + ", destino=" + destino + ", paquete=" + paquete + ", fecha=" + fecha + ", dias=" + dias + ", detalle=" + detalle + '}';
     }
 
-    public ArrayList<String[]> obtenerClientes() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
-        String sentenciaSQL = "{call sp_consultar_clientes()}";
-
-        try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ResultSet res = ejecutar.executeQuery();
-
-            while (res.next()) {
-                String[] listaClientes = new String[7];
-                listaClientes[0] = res.getInt("id_cliente") + "";
-                listaClientes[1] = res.getString("nombre");
-                listaClientes[2] = res.getString("correo");
-                listaClientes[3] = res.getString("telefono");
-                listaClientes[4] = res.getString("cedula");
-                listaClientes[5] = res.getString("direccion");
-                listaClientes[6] = res.getString("estado");
-                lregistros.add(listaClientes);
-            }
-        } catch (SQLException e) {
-            System.out.println("Error al consultar clientes: " + e);
-        }
-        return lregistros;
-    }
-
-    // Obtener lista de destinos para el combo
-    public ArrayList<String[]> obtenerDestinos() {
-        ArrayList<String[]> lista = new ArrayList<>();
-        String sql = "{call sp_consultar_destinos()}";
-
-        try (CallableStatement ejecutar = conectado.prepareCall(sql); ResultSet res = ejecutar.executeQuery()) {
-
-            while (res.next()) {
-                String[] registro = new String[2];
-                registro[0] = res.getInt(1) + "";    // Columna 1: id_destino
-                registro[1] = res.getString(2);       // Columna 2: nombre
-                lista.add(registro);
-            }
-        } catch (SQLException e) {
-            System.err.println("Error al consultar destinos: " + e.getMessage());
-        }
-        return lista;
-    }
-
-    // Obtener actividades filtradas por ID de destino
-    public ArrayList<String[]> obtenerActividadesPorDestino(int idDestino) {
-    ArrayList<String[]> lista = new ArrayList<>();
-    String sql = "{call sp_consultar_actividades_por_destino(?)}";
-
-    try (CallableStatement ejecutar = conectado.prepareCall(sql)) {
-        ejecutar.setInt(1, idDestino);
-        try (ResultSet res = ejecutar.executeQuery()) {
-            while (res.next()) {
-                String[] registro = new String[3];
-                registro[0] = res.getInt(1) + "";    // Columna 1: id_actividad
-                registro[1] = res.getString(2);       // Columna 2: nombre
-                registro[2] = res.getDouble(3) + "";  // Columna 3: precio
-                lista.add(registro);
-            }
-        }
-    } catch (SQLException e) {
-        System.err.println("Error al consultar actividades: " + e.getMessage());
-    }
-    return lista;
-    }
+    
 
     public double calcularSubtotal() {
         double subtotal = 0;

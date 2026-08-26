@@ -18,7 +18,7 @@ import javax.swing.JOptionPane;
  *
  * @author sebaa
  */
-public class Cliente extends Persona{
+public class Cliente extends Persona {
 
     //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
     ConexionBDD conectar = new ConexionBDD();
@@ -32,16 +32,11 @@ public class Cliente extends Persona{
     public Cliente() {
     }
 
- 
-
     public Cliente(int idPersona, String nombre, String email, String telefono, String cedula, String direccion, String estado) {
-        super( idPersona, nombre, email, telefono, cedula, direccion, estado);
-        
+        super(idPersona, nombre, email, telefono, cedula, direccion, estado);
+
     }
 
-    
-
-   
     //SP
     //MÉTODOS DE TRANSACCIONABILIDAD
     public int insertarClientes() {
@@ -80,7 +75,7 @@ public class Cliente extends Persona{
         return idGenerado;
 
     }
-
+    //Obtener Clientes
     public ArrayList<String[]> obtenerClientes() {
         ArrayList<String[]> lregistros = new ArrayList<>();
         String sentenciaSQL = "{call sp_consultar_clientes()}";
@@ -90,7 +85,7 @@ public class Cliente extends Persona{
 
             while (res.next()) {
                 String[] listaClientes = new String[7];
-                listaClientes[0] = res.getInt("id_cliente") + "";
+                listaClientes[0] = res.getInt("id_persona") + "";
                 listaClientes[1] = res.getString("nombre");
                 listaClientes[2] = res.getString("correo");
                 listaClientes[3] = res.getString("telefono");
@@ -110,6 +105,32 @@ public class Cliente extends Persona{
         return lregistros;
     }
 
+    // Llenar JComboBox en cotizacion
+    public ArrayList<String[]> obtenerClientesActivos() {
+        ArrayList<String[]> lregistros = new ArrayList<>();
+        String sentenciaSQL = "{call sp_consultar_clientes_activos()}";
+
+        try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
+            ResultSet res = ejecutar.executeQuery();
+            while (res.next()) {
+                String[] listaClientes = new String[7];
+                listaClientes[0] = res.getInt("id_cliente") + "";
+                listaClientes[1] = res.getString("nombre");
+                listaClientes[2] = res.getString("correo");
+                listaClientes[3] = res.getString("telefono");
+                listaClientes[4] = res.getString("cedula");
+                listaClientes[5] = res.getString("direccion");
+                listaClientes[6] = res.getString("estado");
+                lregistros.add(listaClientes);
+            }
+        } catch (SQLException e) {
+            System.out.println("------" + e);
+        }
+        return lregistros;
+    }
+    
+    
+    //Modificar cliente
     public boolean modificarCliente() {
         String sentenciaSQL = "{call sp_modificar_cliente(?, ?, ?, ?, ?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
@@ -117,7 +138,8 @@ public class Cliente extends Persona{
             ejecutar.setString(2, this.getNombre());
             ejecutar.setString(3, this.getEmail());
             ejecutar.setString(4, this.getTelefono());
-            ejecutar.setString(5, this.getDireccion());
+            ejecutar.setString(5, this.getCedula());
+            ejecutar.setString(6, this.getDireccion());
             ejecutar.execute();
             return true;
         } catch (SQLException e) {
@@ -125,7 +147,9 @@ public class Cliente extends Persona{
             return false;
         }
     }
-
+    
+    
+    //Activo o Inactivo
     public boolean cambiarEstado(String nuevoEstado) {
         String sentenciaSQL = "{call sp_cambiar_estado_cliente(?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {

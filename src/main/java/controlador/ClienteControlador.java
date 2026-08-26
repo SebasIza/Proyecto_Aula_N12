@@ -91,8 +91,28 @@ public class ClienteControlador {
         if (fila >= 0) {
             int id = Integer.parseInt(cvista.getModelo().getValueAt(fila, 0).toString());
             cmodelo.setIdPersona(id);
-            cmodelo.cambiarEstado("INACTIVO");
+            cmodelo.cambiarEstado("Inactivo");
             cargarDatosTabla();
+        }
+    }
+
+    //Activar clientes
+    public void activarCliente() {
+        int fila = cvista.getjTableClientes().getSelectedRow();
+
+        if (fila >= 0) {
+            // Obtiene el idPersona de la primera columna de la fila seleccionada
+            int id = Integer.parseInt(cvista.getjTableClientes().getValueAt(fila, 0).toString());
+
+            cmodelo.setIdPersona(id);
+            if (cmodelo.cambiarEstado("Activo")) {
+                javax.swing.JOptionPane.showMessageDialog(cvista, "Cliente activado con éxito.");
+                cargarDatosTabla();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(cvista, "Error al activar el cliente.");
+            }
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(cvista, "Debe seleccionar un cliente de la tabla.");
         }
     }
 
@@ -100,11 +120,11 @@ public class ClienteControlador {
     public void seleccionarFila() {
         int fila = cvista.getjTableClientes().getSelectedRow();
         if (fila >= 0) {
-            cvista.setTxtNombre(cvista.getModelo().getValueAt(fila, 2).toString());   // columna Nombre
-            cvista.setCedula(cvista.getModelo().getValueAt(fila, 1).toString());       // columna Cedula
-            cvista.setTxtEmail(cvista.getModelo().getValueAt(fila, 3).toString());     // columna Email
-            cvista.setTxtTelefono(cvista.getModelo().getValueAt(fila, 4).toString());  // columna Telefono
-            cvista.setTxtDireccion(cvista.getModelo().getValueAt(fila, 5).toString()); // columna Direccion
+            cvista.setTxtNombre(cvista.getModelo().getValueAt(fila, 2).toString());   //Nombre
+            cvista.setCedula(cvista.getModelo().getValueAt(fila, 1).toString());       //Cedula
+            cvista.setTxtEmail(cvista.getModelo().getValueAt(fila, 3).toString());     //Email
+            cvista.setTxtTelefono(cvista.getModelo().getValueAt(fila, 4).toString());  //Telefono
+            cvista.setTxtDireccion(cvista.getModelo().getValueAt(fila, 5).toString()); //Direccion
         }
     }
 
@@ -118,6 +138,7 @@ public class ClienteControlador {
         cvista.getBtnModificar().addActionListener(e -> modificarClientes());
         cvista.getBtnDeshabilitar().addActionListener(e -> deshabilitarClientes());
         cvista.getjTableClientes().getSelectionModel().addListSelectionListener(e -> seleccionarFila());
+        cvista.getBtnActivar().addActionListener(e -> activarCliente());
         cvista.setVisible(true);
         this.cargarDatosTabla();
     }

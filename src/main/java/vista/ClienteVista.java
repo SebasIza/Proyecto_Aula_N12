@@ -17,19 +17,21 @@ import javax.swing.table.DefaultTableModel;
 public class ClienteVista extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ClienteVista.class.getName());
-    
+
     private JTable tablasClientes;
-    String[] encabezado = {"N°","Cedula", "Nombre", "Email", "Teléfono", "Dirección", "Estado"}; //global
-    DefaultTableModel modelo = new DefaultTableModel(encabezado,0);
+    String[] encabezado = {"N°", "Cedula", "Nombre", "Email", "Teléfono", "Dirección", "Estado"}; //global
+    DefaultTableModel modelo = new DefaultTableModel(encabezado, 0);
+
     /**
      * Creates new form ClienteVista
      */
     public ClienteVista() {
         initComponents();
         this.modelo();
-        
+
     }
-    public void modelo(){
+
+    public void modelo() {
 //        String[] encabezado = {"Nombres", "Cedula", "Email", "Teléfono", "Dirección", "Tipo_Cliente", "Descuento"};
 //        DefaultTableModel modelo = new DefaultTableModel(encabezado,0);//inicie en posicion 0
         jTableClientes.setModel(modelo); //"llamando a la tabla"
@@ -60,6 +62,7 @@ public class ClienteVista extends javax.swing.JFrame {
         jTableClientes = new javax.swing.JTable();
         btnModificar = new javax.swing.JButton();
         btnDeshabilitar = new javax.swing.JButton();
+        btnActivar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -95,6 +98,8 @@ public class ClienteVista extends javax.swing.JFrame {
         btnModificar.setText("Modificar");
 
         btnDeshabilitar.setText("Deshabilitar");
+
+        btnActivar.setText("Activar");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -134,7 +139,8 @@ public class ClienteVista extends javax.swing.JFrame {
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(btnCrear)
                                     .addComponent(btnModificar)
-                                    .addComponent(btnDeshabilitar))))))
+                                    .addComponent(btnDeshabilitar)
+                                    .addComponent(btnActivar))))))
                 .addContainerGap(22, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -160,8 +166,9 @@ public class ClienteVista extends javax.swing.JFrame {
                 .addGap(28, 28, 28)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblEmail)
-                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(24, 24, 24)
+                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnActivar))
+                .addGap(23, 23, 23)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblTelefono))
@@ -176,18 +183,21 @@ public class ClienteVista extends javax.swing.JFrame {
     private void txtEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEmailActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtEmailActionPerformed
-    
-    
+
     public JButton getBtnCrear() {
         return btnCrear;
     }
-    
+
     public JButton getBtnModificar() {
         return btnModificar;
     }
-    
+
     public JButton getBtnDeshabilitar() {
-    return btnDeshabilitar;
+        return btnDeshabilitar;
+    }
+
+    public JButton getBtnActivar() {
+        return btnActivar;
     }
 
     public JTable getjTableClientes() {
@@ -197,6 +207,7 @@ public class ClienteVista extends javax.swing.JFrame {
     public void setjTableClientes(JTable jTableClientes) {
         this.jTableClientes = jTableClientes;
     }
+
     public String getTxtDireccion() {
         return txtDireccion.getText();
     }
@@ -236,12 +247,10 @@ public class ClienteVista extends javax.swing.JFrame {
     public void setTxtTelefono(String mensaje) {
         this.txtTelefono.setText(mensaje);
     }
-    
-    public DefaultTableModel getModelo(){
+
+    public DefaultTableModel getModelo() {
         return modelo;
     }
-    
-    
 
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -266,6 +275,7 @@ public class ClienteVista extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnActivar;
     private javax.swing.JButton btnCrear;
     private javax.swing.JButton btnDeshabilitar;
     private javax.swing.JButton btnModificar;

@@ -13,6 +13,7 @@ import vista.DestinoVista;
  * @author sebaa
  */
 public class DestinoControlador {
+
     private Destino dmodelo;
     private DestinoVista dvista;
     //Constructores
@@ -25,8 +26,6 @@ public class DestinoControlador {
         this.dvista = dvista;
     }
 
-    
-    
     //Obtener destinos
     public void cargarDatosTabla() {
         dvista.getModelo().setRowCount(0);
@@ -37,7 +36,7 @@ public class DestinoControlador {
             dvista.getModelo().addRow(fila);
         }
     }
-    
+
     //Recuperar los datos
     public void recuperarDestinos() {
         String nombre = dvista.getTxtNombreDestino();
@@ -51,7 +50,7 @@ public class DestinoControlador {
 
         }
     }
-    
+
     //Modificar destinos
     public void modificarDestinos() {
         int fila = dvista.getjTableDestinos().getSelectedRow();
@@ -71,8 +70,27 @@ public class DestinoControlador {
         if (fila >= 0) {
             int id = Integer.parseInt(dvista.getModelo().getValueAt(fila, 0).toString());
             dmodelo.setIdDestino(id);
-            dmodelo.cambiarEstadoD("INACTIVO");
+            dmodelo.cambiarEstadoD("Inactivo");
             cargarDatosTabla();
+        }
+    }
+
+    //Activar destinos
+    public void activarDestino() {
+        int fila = dvista.getjTableDestinos().getSelectedRow();
+
+        if (fila >= 0) {
+            int idDestino = Integer.parseInt(dvista.getjTableDestinos().getValueAt(fila, 0).toString());
+
+            dmodelo.setIdDestino(idDestino);
+            if (dmodelo.cambiarEstadoD("Activo")) {
+                javax.swing.JOptionPane.showMessageDialog(dvista, "Destino activado con éxito.");
+                cargarDatosTabla();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(dvista, "Error al activar el destino.");
+            }
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(dvista, "Debe seleccionar un destino de la tabla.");
         }
     }
 
@@ -84,17 +102,15 @@ public class DestinoControlador {
             dvista.setTxtPais(dvista.getModelo().getValueAt(fila, 2).toString());       // columna pais
         }
     }
-    
-    
+
     public void iniciar() {
         dvista.getBtnCrear().addActionListener(e -> recuperarDestinos());
         dvista.getBtnModificar().addActionListener(e -> modificarDestinos());
         dvista.getBtnDeshabilitar().addActionListener(e -> deshabilitarDestinos());
         dvista.getjTableDestinos().getSelectionModel().addListSelectionListener(e -> seleccionarFila());
+        dvista.getBtnActivar().addActionListener(e -> activarDestino());
         dvista.setVisible(true);
         this.cargarDatosTabla();
     }
-    
-    
 
 }

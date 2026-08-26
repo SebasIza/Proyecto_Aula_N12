@@ -4,11 +4,29 @@
  */
 package modelo;
 
+import controlador.ConexionBDD;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
 /**
  *
  * @author sebaa
  */
 public class Actividad {
+    
+    //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
+    ConexionBDD conectar = new ConexionBDD();
+    //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
+    Connection conectado = (Connection) conectar.conectar();
+    //CLASE QUE ME PERMITE EJECUTAR MI SENTENCIA SQL
+    PreparedStatement ejecutar;
+    //OBTENER RESULTADOS DE LA CONSULTA
+    ResultSet resultado;
+    
     private int idActividad;
     private String nombreAct;
     private String tipoServicio;
@@ -70,6 +88,31 @@ public class Actividad {
     public String toString() {
         return "Actividad{" + "idActividad=" + idActividad + ", nombreAct=" + nombreAct + ", tipoServicio=" + tipoServicio + ", proveedor=" + proveedor + ", precioUnit=" + precioUnit + '}';
     }
+    
+    //Obtener actividades por destino
+    public ArrayList<String[]> obtenerActividadesPorDestino(int idDestino) {
+        ArrayList<String[]> lista = new ArrayList<>();
+        String sql = "{call sp_consultar_actividades_por_destino(?)}";
+
+        try (CallableStatement ejecutar = conectado.prepareCall(sql)) {
+            ejecutar.setInt(1, idDestino);
+            try (ResultSet res = ejecutar.executeQuery()) {
+                while (res.next()) {
+                    String[] registro = new String[3];
+                    registro[0] = res.getInt(1) + "";    //id actividad
+                    registro[1] = res.getString(2);       //nombre
+                    registro[2] = res.getDouble(3) + "";  //precio unitario
+                    lista.add(registro);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al consultar actividades por destino: " + e.getMessage());
+        }
+        return lista;
+    }
+    
+    
+    
     
     
 }

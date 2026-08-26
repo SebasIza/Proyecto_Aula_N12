@@ -32,7 +32,7 @@ public class Main {
 //        DestinoControlador control = new DestinoControlador(mod, view);
 //        control.iniciar();
 
-
+//
         Cotizacion cmodelo = new Cotizacion();
         CotizacionVista cvista = new CotizacionVista();
         CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);

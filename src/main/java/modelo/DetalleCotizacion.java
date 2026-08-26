@@ -81,6 +81,7 @@ public class DetalleCotizacion {
         return "DetalleCotizacion{" + "idDetalle=" + idDetalle + ", dia=" + dia + ", cantidadPersona=" + cantidadPersona + ", precioUnitario=" + precioUnitario + ", subtotalFial=" + subtotalFila + ", actividad=" + actividad + '}';
     }
     
+    //
     public double calcularSubtotalFila() {
         this.subtotalFila = this.cantidadPersona * this.precioUnitario;
         return this.subtotalFila;

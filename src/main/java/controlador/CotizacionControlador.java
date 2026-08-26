@@ -4,8 +4,18 @@
  */
 package controlador;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import javax.swing.JFormattedTextField;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import modelo.Actividad;
+import modelo.Cliente;
 import modelo.Cotizacion;
+import modelo.Destino;
 import vista.CotizacionVista;
 
 /**
@@ -20,6 +30,11 @@ public class CotizacionControlador {
     private ArrayList<String[]> lDestinos;
     private ArrayList<String[]> lActividades;
 
+    // Instancias auxiliares de los modelos para consultar combos
+    private Cliente clienteModel = new Cliente();
+    private Destino destinoModel = new Destino();
+    private Actividad actividadModel = new Actividad();
+
     // Constructores
     public CotizacionControlador() {
     }
@@ -27,26 +42,27 @@ public class CotizacionControlador {
     public CotizacionControlador(Cotizacion cmodelo, CotizacionVista cvista) {
         this.cmodelo = cmodelo;
         this.cvista = cvista;
+
+        //se ejecutan al iniciar la ventana
+        this.cargarFechaActual();
+        this.configurarSpinner();
     }
 
-    // Cargar nombres de clientes en el JComboBox
+    //carga nombres de clientes en el combobox
     public void cargarClientesCombo() {
         cvista.getCmbClientes().removeAllItems();
-        lClientes = cmodelo.obtenerClientes();
-
+        this.lClientes = clienteModel.obtenerClientesActivos();
         for (String[] puntero : lClientes) {
-            cvista.getCmbClientes().addItem(puntero[1]); // puntero[1] es Nombre
+            cvista.getCmbClientes().addItem(puntero[1]);
         }
     }
 
-    // Autocompletar datos del cliente seleccionado
+    //autocompletar datos del cliente seleccionado
     public void autocompletarCliente() {
         int pos = cvista.getCmbClientes().getSelectedIndex();
 
         if (pos >= 0 && lClientes != null && pos < lClientes.size()) {
             String[] cliente = lClientes.get(pos);
-
-            // Setea los datos en las cajas de texto de la vista
             cvista.setTxtEmail(cliente[2]);
             cvista.setTxtTelefono(cliente[3]);
             cvista.setTxtCedula(cliente[4]);
@@ -54,57 +70,101 @@ public class CotizacionControlador {
         }
     }
 
-    // 1. Llenar el combo de Destinos (Ubicado en la Cabecera)
+    //llenar el combobox de destinos
     public void cargarDestinosCombo() {
         cvista.getCmbDestinos().removeAllItems();
-        lDestinos = cmodelo.obtenerDestinos();
-
-        for (String[] destino : lDestinos) {
-            cvista.getCmbDestinos().addItem(destino[1]); // Muestra nombre del destino
+        this.lDestinos = destinoModel.obtenerDestinosActivos();
+        for (String[] puntero : lDestinos) {
+            cvista.getCmbDestinos().addItem(puntero[1]);
         }
     }
 
-    // 2. Al cambiar el Destino, recargar el combo de Actividades (En el Detalle)
+    //al cambiar el destino recarga el combobox de actividades
     public void cargarActividadesCombo() {
         cvista.getCmbActividades().removeAllItems();
         int pos = cvista.getCmbDestinos().getSelectedIndex();
 
         if (pos >= 0 && lDestinos != null && pos < lDestinos.size()) {
             int idDestino = Integer.parseInt(lDestinos.get(pos)[0]);
-            lActividades = cmodelo.obtenerActividadesPorDestino(idDestino);
+            this.lActividades = actividadModel.obtenerActividadesPorDestino(idDestino);
 
             for (String[] actividad : lActividades) {
-                cvista.getCmbActividades().addItem(actividad[1]); // Muestra nombre de la actividad
+                cvista.getCmbActividades().addItem(actividad[1]);
             }
         }
     }
 
-    // 3. Al seleccionar una Actividad, autocompletar su Precio Unitario
+    //al seleccionar una actividad autocompletar su precio unitario
     public void autocompletarPrecioActividad() {
         int pos = cvista.getCmbActividades().getSelectedIndex();
 
         if (pos >= 0 && lActividades != null && pos < lActividades.size()) {
             String precio = lActividades.get(pos)[2];
-            cvista.setTxtPrecio(precio); // Coloca el precio de la actividad seleccionada
+            cvista.setTxtPrecio(precio);
         }
     }
 
+    //configurar el spinner
+    private void configurarSpinner() {
+        SpinnerNumberModel nm = new SpinnerNumberModel(0, 0, 100, 1);
+        cvista.getSpnCantidad().setModel(nm);
+
+        JFormattedTextField txt = ((JSpinner.DefaultEditor) cvista.getSpnCantidad().getEditor()).getTextField();
+        txt.setEditable(false);
+    }
+
+    // Cantidad x Precio
+//    public void calcularSubtotalDetalle() {
+//        try {
+//            int cantidad = (int) cvista.getSpnCantidad().getValue();
+//            String precioTexto = cvista.getTxtPrecio(); 
+//
+//            if (!precioTexto.isEmpty()) {
+//                double precio = Double.parseDouble(precioTexto);
+//                double subtotal = cantidad * precio;
+//                cvista.setTxtSubtotal(String.format("%.2f", subtotal)); 
+//            } else {
+//                cvista.setTxtSubtotal("0.00");
+//            }
+//        } catch (NumberFormatException e) {
+//            cvista.setTxtSubtotal("0.00");
+//        }
+//    }
+    public void calcularSubtotalDetalle() {
+        try {
+            int cantidad = (int) cvista.getSpnCantidad().getValue();
+            double precio = Double.parseDouble(cvista.getTxtPrecio());
+
+            cvista.setTxtSubtotal(String.format("%.2f", cantidad * precio));
+        } catch (Exception e) {
+            cvista.setTxtSubtotal("0.00");
+        }
+    }
+
+    //autocompletar fecha actual
+    public void cargarFechaActual() {
+        LocalDate fechaHoy = LocalDate.now();
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        cvista.getTxtFecha().setText(fechaHoy.format(formato));
+    }
+
     // Método iniciar
-    // 4. Método de inicio del controlador con escuchadores (Listeners)
-    // Método iniciar corregido
     public void iniciar() {
         cvista.getCmbClientes().addActionListener(e -> autocompletarCliente());
         cvista.getCmbDestinos().addActionListener(e -> cargarActividadesCombo());
         cvista.getCmbActividades().addActionListener(e -> autocompletarPrecioActividad());
         cvista.getBtnAgregar().addActionListener(e -> agregarDetalleTabla());
         cvista.getCbxIVA().addActionListener(e -> actualizarTotales());
-        cvista.setVisible(true);
-        configurarTabla();       
+        cvista.getSpnCantidad().addChangeListener(e -> calcularSubtotalDetalle());
+        configurarTabla();
         cargarClientesCombo();
         cargarDestinosCombo();
+        cargarFechaActual();
+
+        cvista.setVisible(true);
     }
 
-// Métodos auxiliares para evitar errores de compilación
+//auxiliares para evitar errores de compilación
     private void configurarTabla() {
         // Configuración de modelo de tabla
     }
