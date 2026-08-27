@@ -14,8 +14,8 @@ public class PaqueteEconomico extends Paquete {
     }
     
     @Override
-    public double calcularTotal(double subtotalItinerario) {
-        return subtotalItinerario;
+    public double calcularExtra(double subtotal) {
+        return subtotal * 0.10; //recargo del 10%
     }
     
 }

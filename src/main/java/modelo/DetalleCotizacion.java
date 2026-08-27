@@ -78,7 +78,7 @@ public class DetalleCotizacion {
 
     @Override
     public String toString() {
-        return "DetalleCotizacion{" + "idDetalle=" + idDetalle + ", dia=" + dia + ", cantidadPersona=" + cantidadPersona + ", precioUnitario=" + precioUnitario + ", subtotalFial=" + subtotalFila + ", actividad=" + actividad + '}';
+        return "DetalleCotizacion{" + "idDetalle=" + idDetalle + ", dia=" + dia + ", cantidadPersona=" + cantidadPersona + ", precioUnitario=" + precioUnitario + ", subtotalFila=" + subtotalFila + ", actividad=" + actividad + '}';
     }
     
     //

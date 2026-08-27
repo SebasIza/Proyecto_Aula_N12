@@ -8,6 +8,7 @@ import controlador.ClienteControlador;
 import controlador.ConexionBDD;
 import controlador.CotizacionControlador;
 import controlador.DestinoControlador;
+import controlador.MenuControlador;
 import modelo.Cliente;
 import modelo.Cotizacion;
 import modelo.Destino;
@@ -27,15 +28,20 @@ public class Main {
 //        ClienteControlador control = new ClienteControlador(mod, view);
 //        control.iniciar();
 
-        Destino mod = new Destino();
-        DestinoVista view = new DestinoVista();
-        DestinoControlador control = new DestinoControlador(mod, view);
-        control.iniciar();
+//        Destino mod = new Destino();
+//        DestinoVista view = new DestinoVista();
+//        DestinoControlador control = new DestinoControlador(mod, view);
+//        control.iniciar();
 
 
 //        Cotizacion cmodelo = new Cotizacion();
 //        CotizacionVista cvista = new CotizacionVista();
 //        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
 //        control.iniciar();
+
+
+          MenuVista m = new MenuVista();
+          MenuControlador mc = new MenuControlador(m);
+          mc.iniciar();
     }
 }

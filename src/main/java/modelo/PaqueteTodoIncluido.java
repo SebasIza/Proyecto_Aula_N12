@@ -23,28 +23,16 @@ public class PaqueteTodoIncluido extends Paquete {
     //OBTENER RESULTADOS DE LA CONSULTA
     ResultSet resultado;
     
-    private double porcentajeCobroExtra;
 
     public PaqueteTodoIncluido() {
     }
 
-    public PaqueteTodoIncluido(double porcentajeCobroExtra) {
-        this.porcentajeCobroExtra = porcentajeCobroExtra;
-    }
-
-    public double getPorcentajeCobroExtra() {
-        return porcentajeCobroExtra;
-    }
-
-    public void setPorcentajeCobroExtra(double porcentajeCobroExtra) {
-        this.porcentajeCobroExtra = porcentajeCobroExtra;
-    }
+    
     
     //Metodo de Regla de Negocio
     @Override
-    public double calcularTotal(double subtotalItinerario) { //0.20%
-        //return subtotalItinerario*porcentajeCobroExtra;
-        return subtotalItinerario + (subtotalItinerario * porcentajeCobroExtra);
+    public double calcularExtra(double subtotal) {
+        return subtotal * 0.25; //recargo del 25%
     }
 
     
