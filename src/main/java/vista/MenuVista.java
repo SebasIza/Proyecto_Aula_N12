@@ -33,7 +33,6 @@ public class MenuVista extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         btnGestionClientes = new javax.swing.JButton();
         btnGestionDestinos = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -44,8 +43,6 @@ public class MenuVista extends javax.swing.JFrame {
         btnGestionClientes.addActionListener(this::btnGestionClientesActionPerformed);
 
         btnGestionDestinos.setText("Gestión de Destinos");
-
-        jButton3.setText("jButton3");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -60,11 +57,8 @@ public class MenuVista extends javax.swing.JFrame {
                         .addGap(130, 130, 130)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(btnGestionDestinos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnGestionClientes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(161, 161, 161)
-                        .addComponent(jButton3)))
-                .addContainerGap(134, Short.MAX_VALUE))
+                            .addComponent(btnGestionClientes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addContainerGap(142, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -75,9 +69,7 @@ public class MenuVista extends javax.swing.JFrame {
                 .addComponent(btnGestionClientes)
                 .addGap(18, 18, 18)
                 .addComponent(btnGestionDestinos)
-                .addGap(18, 18, 18)
-                .addComponent(jButton3)
-                .addContainerGap(135, Short.MAX_VALUE))
+                .addContainerGap(57, Short.MAX_VALUE))
         );
 
         pack();
@@ -121,7 +113,6 @@ public class MenuVista extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnGestionClientes;
     private javax.swing.JButton btnGestionDestinos;
-    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     // End of variables declaration//GEN-END:variables
 }

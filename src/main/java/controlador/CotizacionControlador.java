@@ -159,7 +159,13 @@ public class CotizacionControlador {
         int dia = modelo.getRowCount() + 1; // Calcula el día actual (1, 2, 3...)
 
         //valida si supera los días del viaje
-        if (dia > (int) cvista.getSpnDias().getValue()) {
+        int totalDias = 0;
+        try {
+            totalDias = Integer.parseInt(cvista.getTxtDiasAutomatico().getText());
+        } catch (NumberFormatException e) {
+            totalDias = 0;
+        }
+        if (dia > totalDias) {
             JOptionPane.showMessageDialog(cvista, "Superó el límite de días del viaje.");
             return;
         }
@@ -184,18 +190,27 @@ public class CotizacionControlador {
 
     public void actualizarCalculosTotales() {
         List<DetalleCotizacion> lista = new ArrayList<>();
-        DefaultTableModel modeloTabla = cvista.getModeloTabla();
+        DefaultTableModel modelo = cvista.getModeloTabla();
 
-        // 1. Cargar datos de la tabla al modelo
-        for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+        int posAct = cvista.getCmbActividades().getSelectedIndex();
+        int idAct = (posAct >= 0 && lActividades != null) ? Integer.parseInt(lActividades.get(posAct)[0]) : 1;
+
+        for (int i = 0; i < modelo.getRowCount(); i++) {
             DetalleCotizacion d = new DetalleCotizacion();
-            d.setCantidadPersona(Integer.parseInt(modeloTabla.getValueAt(i, 3).toString()));
-            d.setPrecioUnitario(Double.parseDouble(modeloTabla.getValueAt(i, 4).toString()));
+            d.setDia(i + 1);
+
+            Actividad act = new Actividad();
+            act.setIdActividad(idAct);
+            d.setActividad(act);
+
+            d.setCantidadPersona(Integer.parseInt(modelo.getValueAt(i, 3).toString()));
+            d.setPrecioUnitario(Double.parseDouble(modelo.getValueAt(i, 4).toString()));
+
             lista.add(d);
         }
         cmodelo.setDetalle(lista);
 
-        // 2. Asignar el paquete según la selección
+        // Asignación de paquete
         if (cvista.getRbTodoIncluido().isSelected()) {
             cmodelo.setPaquete(new PaqueteTodoIncluido());
         } else if (cvista.getRbEconomico().isSelected()) {
@@ -204,33 +219,64 @@ public class CotizacionControlador {
             cmodelo.setPaquete(null);
         }
 
-        // 3. Calcular con el modelo y enviar directamente a los campos de la vista
-        boolean aplicaIVA = cvista.getCbxIVA().isSelected();
+        // Cálculo y muestra de montos
+        boolean iva = cvista.getCbxIVA().isSelected();
         cvista.setTxtCobroExtra(String.format("%.2f", cmodelo.calcularExtraPaquete()));
-        cvista.setTxtTotalNeto(String.format("%.2f", cmodelo.calcularTotal(aplicaIVA)));
+        cvista.setTxtTotalNeto(String.format("%.2f", cmodelo.calcularTotal(iva)));
+    }
+
+    public void calcularDiasViaje() {
+        if (cvista.getDchFechaSalida().getDate() != null) {
+            cvista.getDchFechaRegreso().setMinSelectableDate(cvista.getDchFechaSalida().getDate());
+
+            if (cvista.getDchFechaRegreso().getDate() != null) {
+                // Convierte a LocalDate para ignorar las horas y minutos
+                java.time.LocalDate fechaSalida = cvista.getDchFechaSalida().getDate().toInstant()
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+                java.time.LocalDate fechaRegreso = cvista.getDchFechaRegreso().getDate().toInstant()
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+
+                if (!fechaRegreso.isAfter(fechaSalida)) {
+                    cvista.getDchFechaRegreso().setDate(null);
+                    cvista.getTxtDiasAutomatico().setText("0");
+                    return;
+                }
+
+                // Calcula la diferencia exacta en días calendario
+                long dias = java.time.temporal.ChronoUnit.DAYS.between(fechaSalida, fechaRegreso);
+                cvista.getTxtDiasAutomatico().setText(String.valueOf(dias));
+            }
+        }
     }
 
     public void guardarEnBDD() {
+        if (cvista.getDchFechaSalida().getDate() == null || cvista.getDchFechaRegreso().getDate() == null) {
+            JOptionPane.showMessageDialog(cvista, "Seleccione las fechas de salida y regreso.");
+            return;
+        }
         if (cvista.getModeloTabla().getRowCount() == 0) {
             JOptionPane.showMessageDialog(cvista, "Debe agregar al menos una actividad.");
             return;
         }
 
-        // Sincroniza la lista de detalles y paquetes de la vista hacia el modelo antes de guardar
-        actualizarCalculosTotales();
-
-        // 1. Asignar los datos del formulario al modelo
-        cmodelo.setDias((int) cvista.getSpnDias().getValue());
+        // Convertir y pasar fechas al modelo
+        cmodelo.setFechaSalida(cvista.getDchFechaSalida().getDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+        cmodelo.setFechaRegreso(cvista.getDchFechaRegreso().getDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
         cmodelo.setFecha(LocalDate.now());
 
-        // 2. Obtener los IDs seleccionados
+        try {
+            cmodelo.setDias(Integer.parseInt(cvista.getTxtDiasAutomatico().getText()));
+        } catch (NumberFormatException e) {
+            cmodelo.setDias(0);
+        }
+
+        actualizarCalculosTotales();
+
         int idCliente = Integer.parseInt(lClientes.get(cvista.getCmbClientes().getSelectedIndex())[0]);
         int idDestino = Integer.parseInt(lDestinos.get(cvista.getCmbDestinos().getSelectedIndex())[0]);
-        boolean aplicaIVA = cvista.getCbxIVA().isSelected();
 
-        // 3. Ejecutar el guardado
-        if (cmodelo.guardar(idCliente, idDestino, aplicaIVA)) {
-            JOptionPane.showMessageDialog(cvista, "¡Cotización guardada exitosamente en la BDD!");
+        if (cmodelo.guardar(idCliente, idDestino, cvista.getCbxIVA().isSelected())) {
+            JOptionPane.showMessageDialog(cvista, "¡Cotización guardada exitosamente!");
             limpiarTabla();
         } else {
             JOptionPane.showMessageDialog(cvista, "Error al guardar en la base de datos.");
@@ -246,6 +292,8 @@ public class CotizacionControlador {
         //cvista.getCbxIVA().addActionListener(e -> actualizarTotales());
         cvista.getSpnCantidad().addChangeListener(e -> calcularSubtotalDetalle());
         cvista.getDchFechaSalida().setMinSelectableDate(new java.util.Date());
+        cvista.getDchFechaSalida().addPropertyChangeListener("date", e -> calcularDiasViaje());
+        cvista.getDchFechaRegreso().addPropertyChangeListener("date", e -> calcularDiasViaje());
         cvista.getRbEconomico().addActionListener(e -> actualizarCalculosTotales());
         cvista.getRbTodoIncluido().addActionListener(e -> actualizarCalculosTotales());
         cvista.getCbxIVA().addActionListener(e -> actualizarCalculosTotales());

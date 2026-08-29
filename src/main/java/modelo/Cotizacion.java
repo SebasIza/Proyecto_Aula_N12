@@ -36,19 +36,24 @@ public class Cotizacion {
     private Destino destino;
     private Paquete paquete;
     private LocalDate fecha;
+    private LocalDate fechaSalida;
+    private LocalDate fechaRegreso;
     private int dias;
     private List<DetalleCotizacion> detalle;
 
     public Cotizacion() {
     }
 
-    public Cotizacion(int idCotizacion, Cliente cliente, Usuario usuario, Destino destino, Paquete paquete, LocalDate fecha, int dias, List<DetalleCotizacion> detalle) {
+    public Cotizacion(int idCotizacion, Cliente cliente, Usuario usuario, Destino destino,
+            Paquete paquete, LocalDate fecha, LocalDate fechaSalida, LocalDate fechaRegreso, int dias, List<DetalleCotizacion> detalle) {
         this.idCotizacion = idCotizacion;
         this.cliente = cliente;
         this.usuario = usuario;
         this.destino = destino;
         this.paquete = paquete;
         this.fecha = fecha;
+        this.fechaSalida = fechaSalida;
+        this.fechaRegreso = fechaRegreso;
         this.dias = dias;
         this.detalle = detalle;
     }
@@ -117,9 +122,25 @@ public class Cotizacion {
         this.detalle = detalle;
     }
 
+    public LocalDate getFechaSalida() {
+        return fechaSalida;
+    }
+
+    public void setFechaSalida(LocalDate fechaSalida) {
+        this.fechaSalida = fechaSalida;
+    }
+
+    public LocalDate getFechaRegreso() {
+        return fechaRegreso;
+    }
+
+    public void setFechaRegreso(LocalDate fechaRegreso) {
+        this.fechaRegreso = fechaRegreso;
+    }
+
     @Override
     public String toString() {
-        return "Cotizacion{" + "idCotizacion=" + idCotizacion + ", cliente=" + cliente + ", usuario=" + usuario + ", destino=" + destino + ", paquete=" + paquete + ", fecha=" + fecha + ", dias=" + dias + ", detalle=" + detalle + '}';
+        return "Cotizacion{" + "idCotizacion=" + idCotizacion + ", cliente=" + cliente + ", usuario=" + usuario + ", destino=" + destino + ", paquete=" + paquete + ", fecha=" + fecha + ", fechaSalida=" + fechaSalida + ", fechaRegreso=" + fechaRegreso + ", dias=" + dias + ", detalle=" + detalle + '}';
     }
 
     public ArrayList<String[]> obtenerClientesActivos() {
@@ -163,9 +184,9 @@ public class Cotizacion {
         return calcularSubtotal() + calcularExtraPaquete() + calcularIVA(aplicaIVA);
     }
 
-    // Guarda únicamente la cabecera y retorna el ID generado
+    //guardar la cabecera
     public int guardarCabecera(int idCliente, int idUsuario, int idDestino, int idPaquete, boolean aplicaIVA) {
-        String sql = "{call sp_insertar_cotizacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String sql = "{call sp_insertar_cotizacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         int idGenerado = 0;
 
         try {
@@ -174,40 +195,39 @@ public class Cotizacion {
             }
             CallableStatement cst = conectado.prepareCall(sql);
 
-            // 1. Asignar parámetros de entrada (IN)
             cst.setInt(1, idCliente);
             cst.setInt(2, idUsuario);
             cst.setInt(3, idDestino);
             cst.setInt(4, idPaquete);
             cst.setDate(5, java.sql.Date.valueOf(this.fecha != null ? this.fecha : LocalDate.now()));
-            cst.setInt(6, this.dias);
-            cst.setDouble(7, calcularSubtotal());
-            cst.setDouble(8, calcularExtraPaquete());
-            cst.setDouble(9, calcularIVA(aplicaIVA));
-            cst.setDouble(10, calcularTotal(aplicaIVA));
+            cst.setDate(6, this.fechaSalida != null ? java.sql.Date.valueOf(this.fechaSalida) : null);
+            cst.setDate(7, this.fechaRegreso != null ? java.sql.Date.valueOf(this.fechaRegreso) : null);
+            cst.setInt(8, this.dias);
+            cst.setDouble(9, calcularSubtotal());
+            cst.setDouble(10, calcularExtraPaquete());
+            cst.setDouble(11, calcularIVA(aplicaIVA));
+            cst.setDouble(12, calcularTotal(aplicaIVA));
 
-            // 2. Registrar el parámetro de salida (OUT) en la posición 11
-            cst.registerOutParameter(11, java.sql.Types.INTEGER);
+            // Parámetro de salida (Posición 13)
+            cst.registerOutParameter(13, java.sql.Types.INTEGER);
 
-            // 3. Ejecutar
             cst.execute();
-
-            // 4. Leer el ID generado
-            idGenerado = cst.getInt(11);
+            idGenerado = cst.getInt(13);
             cst.close();
 
         } catch (SQLException e) {
-            System.out.println("Error al guardar cabecera: " + e.getMessage());
+            System.err.println("Error al guardar cabecera: " + e.getMessage());
         }
 
         return idGenerado;
     }
 
-    //Guarda la lista de detalles usando el ID obtenido
+    //guardar la lista de detalles
     public boolean guardarDetalles(int idCotizacion) {
         String sql = "{call sp_insertar_detalle_cotizacion(?, ?, ?, ?, ?, ?)}";
+
         try (CallableStatement cs = conectado.prepareCall(sql)) {
-            for (DetalleCotizacion d : detalle) {
+            for (DetalleCotizacion d : this.detalle) {
                 cs.setInt(1, idCotizacion);
                 cs.setInt(2, d.getActividad() != null ? d.getActividad().getIdActividad() : 1);
                 cs.setInt(3, d.getDia());
@@ -223,16 +243,16 @@ public class Cotizacion {
         }
     }
 
+    //método principal que coordina ambos procedimientos
     public boolean guardar(int idCliente, int idDestino, boolean aplicaIVA) {
-        // IDs por defecto para pruebas (deben existir en las tablas usuarios y paquetes)
         int idUsuario = 1;
         int idPaquete = 1;
 
-        int idCotizacion = guardarCabecera(idCliente, idUsuario, idDestino, idPaquete, aplicaIVA);
+        int idGenerado = guardarCabecera(idCliente, idUsuario, idDestino, idPaquete, aplicaIVA);
 
-        // Si la cabecera se guardó correctamente (ID > 0), guarda sus detalles
-        if (idCotizacion > 0) {
-            return guardarDetalles(idCotizacion);
+        if (idGenerado > 0) {
+            this.idCotizacion = idGenerado;
+            return guardarDetalles(idGenerado);
         }
         return false;
     }

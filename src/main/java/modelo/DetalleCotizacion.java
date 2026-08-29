@@ -4,11 +4,28 @@
  */
 package modelo;
 
+import controlador.ConexionBDD;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 /**
  *
  * @author sebaa
  */
 public class DetalleCotizacion {
+
+    //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
+    ConexionBDD conectar = new ConexionBDD();
+    //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
+    Connection conectado = (Connection) conectar.conectar();
+    //CLASE QUE ME PERMITE EJECUTAR MI SENTENCIA SQL
+    PreparedStatement ejecutar;
+    //OBTENER RESULTADOS DE LA CONSULTA
+    ResultSet resultado;
+
     private int idDetalle;
     private int dia;
     private int cantidadPersona;
@@ -80,14 +97,12 @@ public class DetalleCotizacion {
     public String toString() {
         return "DetalleCotizacion{" + "idDetalle=" + idDetalle + ", dia=" + dia + ", cantidadPersona=" + cantidadPersona + ", precioUnitario=" + precioUnitario + ", subtotalFila=" + subtotalFila + ", actividad=" + actividad + '}';
     }
-    
+
     //
     public double calcularSubtotalFila() {
         this.subtotalFila = this.cantidadPersona * this.precioUnitario;
         return this.subtotalFila;
     }
-    
 
-    
-    
+
 }

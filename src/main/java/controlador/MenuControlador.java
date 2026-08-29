@@ -6,6 +6,7 @@ package controlador;
 
 import java.awt.Menu;
 import vista.ClienteVista;
+import vista.DestinoVista;
 import vista.MenuVista;
 
 /**
@@ -28,8 +29,14 @@ public class MenuControlador {
         this.vista.dispose();
     }
     
+    public void verGestionDestinos(){
+        DestinoVista dc = new DestinoVista();
+        dc.setVisible(true);
+        this.vista.dispose();
+    }
+    
     public void iniciar(){
-        vista.getBtnGestionClientes().addActionListener(e->verGestionClientes());
+        vista.getBtnGestionDestinos().addActionListener(e->verGestionDestinos());
         vista.setVisible(true);
     }
 }

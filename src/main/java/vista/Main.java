@@ -34,14 +34,14 @@ public class Main {
 //        control.iniciar();
 
 
-//        Cotizacion cmodelo = new Cotizacion();
-//        CotizacionVista cvista = new CotizacionVista();
-//        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
-//        control.iniciar();
+        Cotizacion cmodelo = new Cotizacion();
+        CotizacionVista cvista = new CotizacionVista();
+        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
+        control.iniciar();
 
 
-          MenuVista m = new MenuVista();
-          MenuControlador mc = new MenuControlador(m);
-          mc.iniciar();
+//          MenuVista m = new MenuVista();
+//          MenuControlador mc = new MenuControlador(m);
+//          mc.iniciar();
     }
 }
