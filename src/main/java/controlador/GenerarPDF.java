@@ -13,7 +13,7 @@ import modelo.DetalleCotizacion;
 
 public class GenerarPDF {
 
-    public static void generar(Cotizacion c, String cliente, String destino) {
+    public static void generar(Cotizacion c, String cliente, String destino, String pais) {
         Document doc = new Document(PageSize.A4, 30, 30, 30, 30);
         try {
             PdfWriter.getInstance(doc, new FileOutputStream("Cotizacion_" + c.getIdCotizacion() + ".pdf"));
@@ -21,7 +21,7 @@ public class GenerarPDF {
 
             // Encabezado
             doc.add(new Paragraph("COTIZACIÓN DE VIAJE #" + c.getIdCotizacion(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16)));
-            doc.add(new Paragraph("Cliente: " + cliente + " | Destino: " + destino));
+            doc.add(new Paragraph("Cliente: " + cliente + " | Destino: " + destino + " (" + pais + ")"));
             doc.add(new Paragraph("Fechas: " + c.getFechaSalida() + " al " + c.getFechaRegreso() + " (" + c.getDias() + " días)\n\n"));
 
             // Tabla de detalles
@@ -35,7 +35,7 @@ public class GenerarPDF {
             if (c.getDetalle() != null) {
                 for (DetalleCotizacion d : c.getDetalle()) {
                     tabla.addCell("Día " + d.getDia());
-                    tabla.addCell(d.getActividad() != null ? d.getActividad().getNombreActividad() : "Actividad");
+                    tabla.addCell(d.getActividad() != null ? d.getActividad().getNombreAct() : "Actividad");
                     tabla.addCell(String.valueOf(d.getCantidadPersona()));
                     tabla.addCell("$" + String.format("%.2f", d.calcularSubtotalFila()));
                 }

@@ -86,6 +86,19 @@ public class CotizacionControlador {
         }
     }
 
+    //autocompletar el país del destino seleccionado
+    public void autocompletarDestino() {
+        int pos = cvista.getCmbDestinos().getSelectedIndex();
+
+        if (pos >= 0 && lDestinos != null && pos < lDestinos.size()) {
+            String[] destino = lDestinos.get(pos);
+            // destino[2] es el país (según el orden de tu consulta SQL)
+            cvista.setTxtPais(destino[2]);
+        } else {
+            cvista.setTxtPais("");
+        }
+    }
+
     //llena el combo de actividades con el destino elegido
     public void cargarActividadesCombo() {
         cvista.getCmbActividades().removeAllItems();
@@ -201,6 +214,7 @@ public class CotizacionControlador {
 
             Actividad act = new Actividad();
             act.setIdActividad(idAct);
+            act.setNombreAct(modelo.getValueAt(i, 1).toString());
             d.setActividad(act);
 
             d.setCantidadPersona(Integer.parseInt(modelo.getValueAt(i, 3).toString()));
@@ -283,13 +297,33 @@ public class CotizacionControlador {
         }
     }
 
+    public void exportarPDF() {
+        if (cvista.getModeloTabla().getRowCount() == 0 || cvista.getDchFechaSalida().getDate() == null || cvista.getDchFechaRegreso().getDate() == null) {
+            JOptionPane.showMessageDialog(cvista, "Complete las fechas y agregue actividades.");
+            return;
+        }
+
+        cmodelo.setFechaSalida(cvista.getDchFechaSalida().getDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+        cmodelo.setFechaRegreso(cvista.getDchFechaRegreso().getDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+        cmodelo.setDias(Integer.parseInt(cvista.getTxtDiasAutomatico().getText()));
+        actualizarCalculosTotales();
+
+        // Extraer datos directamente
+        int pos = cvista.getCmbDestinos().getSelectedIndex();
+        String cliente = cvista.getCmbClientes().getSelectedItem().toString();
+        String destino = lDestinos.get(pos)[1]; // Nombre del destino
+        String pais = lDestinos.get(pos)[2];    // País del destino
+
+        // Llamar al generador con el país
+        GenerarPDF.generar(cmodelo, cliente, destino, pais);
+    }
+
     // Método iniciar
     public void iniciar() {
         cvista.getCmbClientes().addActionListener(e -> autocompletarCliente());
         cvista.getCmbDestinos().addActionListener(e -> cargarActividadesCombo());
         cvista.getCmbActividades().addActionListener(e -> autocompletarDetallesActividad());
         cvista.getBtnAgregar().addActionListener(e -> agregarDetalleTabla());
-        //cvista.getCbxIVA().addActionListener(e -> actualizarTotales());
         cvista.getSpnCantidad().addChangeListener(e -> calcularSubtotalDetalle());
         cvista.getDchFechaSalida().setMinSelectableDate(new java.util.Date());
         cvista.getDchFechaSalida().addPropertyChangeListener("date", e -> calcularDiasViaje());
@@ -298,11 +332,17 @@ public class CotizacionControlador {
         cvista.getRbTodoIncluido().addActionListener(e -> actualizarCalculosTotales());
         cvista.getCbxIVA().addActionListener(e -> actualizarCalculosTotales());
         cvista.getBtnGuardarBDD().addActionListener(e -> guardarEnBDD());
+        cvista.getBtnExportarPDF().addActionListener(e -> exportarPDF());
+        cvista.getCmbDestinos().addActionListener(e -> {
+            autocompletarDestino();
+            cargarActividadesCombo();
+        });
 
         cargarClientesCombo();
         cargarDestinosCombo();
         cargarActividadesCombo(); //carga inicial de actividades
         cargarFechaActual();
+        autocompletarDestino();
 
         cvista.setVisible(true);
     }
