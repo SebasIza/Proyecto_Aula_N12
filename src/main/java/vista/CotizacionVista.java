@@ -453,7 +453,7 @@ public class CotizacionVista extends javax.swing.JFrame {
         return jDateFechasRegreso; //fecha regreso calendario
     }
 
-    public JTable getJTableDetalles() {
+    public JTable getjTableDetalles() {
         return jTableDetalles;
     }
 

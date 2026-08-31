@@ -14,6 +14,7 @@ import java.sql.ResultSet;
  * @author sebaa
  */
 public class Persona {
+
     //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
     ConexionBDD conectar = new ConexionBDD();
     //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
@@ -35,7 +36,7 @@ public class Persona {
     }
 
     public Persona(int idPersona, String nombre, String email, String telefono, String cedula, String direccion, String estado) {
-       
+
         this.idPersona = idPersona;
         this.nombre = nombre;
         this.email = email;
@@ -44,11 +45,7 @@ public class Persona {
         this.direccion = direccion;
         this.estado = estado;
     }
-    
-    
-    
 
-   
     public int getIdPersona() {
         return idPersona;
     }
@@ -109,9 +106,43 @@ public class Persona {
     public String toString() {
         return "Persona{" + "conectar=" + conectar + ", conectado=" + conectado + ", ejecutar=" + ejecutar + ", resultado=" + resultado + ", idPersona=" + idPersona + ", nombre=" + nombre + ", email=" + email + ", telefono=" + telefono + ", cedula=" + cedula + ", direccion=" + direccion + ", estado=" + estado + '}';
     }
-    
-    
-    
-    
-    
+
+    // Método heredable para cualquier clase que extienda de Persona
+    public String validarCedula(String cedula) {
+        if (cedula.length() != 10 || !cedula.matches("[0-9]+")) {
+            return "La cédula debe tener 10 dígitos numéricos.";
+        }
+
+        int provincia = Integer.parseInt(cedula.substring(0, 2));
+        if (!(provincia >= 1 && provincia <= 24) && provincia != 30) {
+            return "La cédula ingresada no es válida.";
+        }
+
+        int tercerDigito = Character.getNumericValue(cedula.charAt(2));
+        if (tercerDigito >= 6) {
+            return "La cédula ingresada no es válida.";
+        }
+
+        int[] coeficientes = {2, 1, 2, 1, 2, 1, 2, 1, 2};
+        int suma = 0;
+        for (int i = 0; i < 9; i++) {
+            int valor = Character.getNumericValue(cedula.charAt(i)) * coeficientes[i];
+            if (valor >= 10) {
+                valor -= 9;
+            }
+            suma += valor;
+        }
+
+        int digitoVerificador = 10 - (suma % 10);
+        if (digitoVerificador == 10) {
+            digitoVerificador = 0;
+        }
+
+        if (digitoVerificador != Character.getNumericValue(cedula.charAt(9))) {
+            return "La cédula ingresada no es válida.";
+        }
+
+        return "Cédula válida.";
+    }
+
 }

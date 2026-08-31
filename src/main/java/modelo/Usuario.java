@@ -4,11 +4,28 @@
  */
 package modelo;
 
+import controlador.ConexionBDD;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 /**
  *
  * @author sebaa
  */
-public class Usuario extends Persona{
+public class Usuario extends Persona {
+
+    //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
+    ConexionBDD conectar = new ConexionBDD();
+    //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
+    Connection conectado = (Connection) conectar.conectar();
+    //CLASE QUE ME PERMITE EJECUTAR MI SENTENCIA SQL
+    PreparedStatement ejecutar;
+    //OBTENER RESULTADOS DE LA CONSULTA
+    ResultSet resultado;
+
     private int idUsuario;
     private String username;
     private String password;
@@ -61,8 +78,28 @@ public class Usuario extends Persona{
     public String toString() {
         return "Usuario{" + "idUsuario=" + idUsuario + ", username=" + username + ", password=" + password + ", rol=" + rol + '}';
     }
-    
-    
-    
-    
+
+    public int comprobarCredencialesSp() {
+        String sql = "{CALL sp_validar_usuario(?, ?)}";
+        try {
+            if (conectado == null || conectado.isClosed()) {
+                conectado = conectar.conectar();
+            }
+
+            CallableStatement cs = conectado.prepareCall(sql);
+            cs.setString(1, this.username);
+            cs.setString(2, this.password);
+
+            resultado = cs.executeQuery();
+            if (resultado.next()) {
+                this.idUsuario = resultado.getInt("id_usuario");
+                this.rol = resultado.getString("rol");
+                return 1; // Credenciales correctas
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al validar usuario: " + e.getMessage());
+        }
+        return 0; // Credenciales incorrectas
+    }
+
 }

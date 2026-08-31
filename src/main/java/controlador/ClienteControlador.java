@@ -5,6 +5,7 @@
 package controlador;
 
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import modelo.Cliente;
 import vista.ClienteVista;
 
@@ -57,6 +58,19 @@ public class ClienteControlador {
         String cedula = cvista.getCedula();
         String direccion = cvista.getTxtDireccion();
 
+        // 1. Validar que no haya campos vacíos (se incluyó cedula)
+        if (nombre.isEmpty() || email.isEmpty() || telefono.isEmpty() || direccion.isEmpty() || cedula.isEmpty()) {
+            JOptionPane.showMessageDialog(cvista, "Por favor llene todos los campos.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // 2. AHORA SÍ SE VALIDA LA CÉDULA
+        String resultadoValidacion = cmodelo.validarCedula(cedula);
+        if (!"Cédula válida.".equals(resultadoValidacion)) {
+            JOptionPane.showMessageDialog(cvista, resultadoValidacion, "Cédula Inválida", JOptionPane.WARNING_MESSAGE);
+            return; // Si no es válida, se detiene aquí y NO guarda
+        }
+
         if (!nombre.isEmpty() && !email.isEmpty() && !telefono.isEmpty() && !direccion.isEmpty()) {
             cmodelo.setNombre(nombre);
             cmodelo.setCedula(cedula);
@@ -73,6 +87,16 @@ public class ClienteControlador {
     public void modificarClientes() {
         int fila = cvista.getjTableClientes().getSelectedRow();
         if (fila >= 0) {
+
+            String cedula = cvista.getCedula();
+
+            // 1. Validar cédula antes de modificar
+            String resultadoValidacion = cmodelo.validarCedula(cedula);
+            if (!"Cédula válida.".equals(resultadoValidacion)) {
+                JOptionPane.showMessageDialog(cvista, resultadoValidacion, "Cédula Inválida", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             int id = Integer.parseInt(cvista.getModelo().getValueAt(fila, 0).toString());
             cmodelo.setIdPersona(id);
             cmodelo.setNombre(cvista.getTxtNombre());
@@ -82,9 +106,11 @@ public class ClienteControlador {
             cmodelo.setTelefono(cvista.getTxtTelefono());
             cmodelo.modificarCliente();
             cargarDatosTabla();
+        } else {
+            JOptionPane.showMessageDialog(cvista, "Debe seleccionar una fila de la tabla.", "Atención", JOptionPane.WARNING_MESSAGE);
         }
     }
-
+    
     //Desabhilitar clientes
     public void deshabilitarClientes() {
         int fila = cvista.getjTableClientes().getSelectedRow();
@@ -128,11 +154,6 @@ public class ClienteControlador {
         }
     }
 
-//    public void iniciar() {
-//        cvista.getBtnCrear().addActionListener(e -> recuperarClientes());
-//        cvista.setVisible(true);
-//        this.cargarDatosTabla();
-//    }
     public void iniciar() {
         cvista.getBtnCrear().addActionListener(e -> recuperarClientes());
         cvista.getBtnModificar().addActionListener(e -> modificarClientes());

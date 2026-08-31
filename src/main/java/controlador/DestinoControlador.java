@@ -45,7 +45,7 @@ public class DestinoControlador {
         if (!nombre.isEmpty() && !pais.isEmpty()) {
             dmodelo.setNombre(nombre);
             dmodelo.setPais(pais);
-            dmodelo.insertarClientes();
+            dmodelo.insertarDestino();
             cargarDatosTabla();
 
         }
@@ -80,11 +80,11 @@ public class DestinoControlador {
         int fila = dvista.getjTableDestinos().getSelectedRow();
 
         if (fila >= 0) {
-            int idDestino = Integer.parseInt(dvista.getjTableDestinos().getValueAt(fila, 0).toString());
+            // Corregido: Lee directamente desde el modelo de datos y no del JTable visual
+            int idDestino = Integer.parseInt(dvista.getModelo().getValueAt(fila, 0).toString());
 
             dmodelo.setIdDestino(idDestino);
             if (dmodelo.cambiarEstadoD("Activo")) {
-                javax.swing.JOptionPane.showMessageDialog(dvista, "Destino activado con éxito.");
                 cargarDatosTabla();
             } else {
                 javax.swing.JOptionPane.showMessageDialog(dvista, "Error al activar el destino.");

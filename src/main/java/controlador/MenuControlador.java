@@ -5,6 +5,8 @@
 package controlador;
 
 import java.awt.Menu;
+import modelo.Cliente;
+import modelo.Destino;
 import vista.ClienteVista;
 import vista.DestinoVista;
 import vista.MenuVista;
@@ -14,6 +16,7 @@ import vista.MenuVista;
  * @author sebaa
  */
 public class MenuControlador {
+
     private MenuVista vista;
 
     public MenuControlador() {
@@ -22,21 +25,28 @@ public class MenuControlador {
     public MenuControlador(MenuVista vista) {
         this.vista = vista;
     }
-    
-    public void verGestionClientes(){
-        ClienteVista gc = new ClienteVista();
-        gc.setVisible(true);
+
+    public void verGestionClientes() {
+        Cliente modelo = new Cliente();
+        ClienteVista vistaClientes = new ClienteVista();
+        ClienteControlador control = new ClienteControlador(modelo, vistaClientes);
+        control.iniciar(); // Carga los datos de la base de datos en la tabla y activa eventos
         this.vista.dispose();
     }
-    
-    public void verGestionDestinos(){
-        DestinoVista dc = new DestinoVista();
-        dc.setVisible(true);
+
+    public void verGestionDestinos() {
+        Destino modelo = new Destino();
+        DestinoVista vistaDestinos = new DestinoVista();
+        DestinoControlador control = new DestinoControlador(modelo, vistaDestinos);
+        control.iniciar(); // Carga los datos de la base de datos en la tabla y activa eventos
         this.vista.dispose();
     }
-    
-    public void iniciar(){
-        vista.getBtnGestionDestinos().addActionListener(e->verGestionDestinos());
+
+    public void iniciar() {
+        vista.getBtnGestionClientes().addActionListener(e -> verGestionClientes());
+        vista.getBtnGestionDestinos().addActionListener(e -> verGestionDestinos());
         vista.setVisible(true);
+        vista.setLocationRelativeTo(null);
     }
 }
+

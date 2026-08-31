@@ -9,9 +9,11 @@ import controlador.ConexionBDD;
 import controlador.CotizacionControlador;
 import controlador.DestinoControlador;
 import controlador.MenuControlador;
+import controlador.UsuarioControlador;
 import modelo.Cliente;
 import modelo.Cotizacion;
 import modelo.Destino;
+import modelo.Usuario;
 
 /**
  *
@@ -34,14 +36,23 @@ public class Main {
 //        control.iniciar();
 
 
-        Cotizacion cmodelo = new Cotizacion();
-        CotizacionVista cvista = new CotizacionVista();
-        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
-        control.iniciar();
+//        Cotizacion cmodelo = new Cotizacion();
+//        CotizacionVista cvista = new CotizacionVista();
+//        CotizacionControlador control = new CotizacionControlador(cmodelo, cvista);
+//        control.iniciar();
 
 
-//          MenuVista m = new MenuVista();
-//          MenuControlador mc = new MenuControlador(m);
-//          mc.iniciar();
+//        MenuVista m = new MenuVista();
+//        MenuControlador mc = new MenuControlador(m);
+//        mc.iniciar();
+          
+
+          InicioSesion vLogin = new InicioSesion();
+          Usuario mUsuario = new Usuario();
+          UsuarioControlador uc = new UsuarioControlador(vLogin, mUsuario);
+          uc.iniciar();
+
+    
+            
     }
 }

@@ -75,6 +75,7 @@ public class Cliente extends Persona {
         return idGenerado;
 
     }
+
     //Obtener Clientes
     public ArrayList<String[]> obtenerClientes() {
         ArrayList<String[]> lregistros = new ArrayList<>();
@@ -128,8 +129,7 @@ public class Cliente extends Persona {
         }
         return lregistros;
     }
-    
-    
+
     //Modificar cliente
     public boolean modificarCliente() {
         String sentenciaSQL = "{call sp_modificar_cliente(?, ?, ?, ?, ?, ?)}";
@@ -147,8 +147,7 @@ public class Cliente extends Persona {
             return false;
         }
     }
-    
-    
+
     //Activo o Inactivo
     public boolean cambiarEstado(String nuevoEstado) {
         String sentenciaSQL = "{call sp_cambiar_estado_cliente(?, ?)}";
@@ -161,6 +160,11 @@ public class Cliente extends Persona {
             System.out.println("Error al cambiar estado: " + e.getMessage());
             return false;
         }
+    }
+
+    //Validar cedula ecuatoriana
+    public void indentificacion() {
+        System.out.println("Clase Persona"); //Bloque de codigo personalizado.
     }
 
 }

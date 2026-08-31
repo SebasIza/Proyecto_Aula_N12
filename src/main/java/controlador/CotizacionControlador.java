@@ -35,11 +35,8 @@ public class CotizacionControlador {
     private ArrayList<String[]> lClientes;
     private ArrayList<String[]> lDestinos;
     private ArrayList<String[]> lActividades;
+    private ArrayList<DetalleCotizacion> listaDetallesCotizacion = new ArrayList<>();
 
-    // Instancias auxiliares de los modelos para consultar combos
-//    private Cliente clienteModel = new Cliente();
-//    private Destino destinoModel = new Destino();
-//    private Actividad actividadModel = new Actividad();
     // Constructores
     public CotizacionControlador() {
     }
@@ -169,9 +166,8 @@ public class CotizacionControlador {
     //agrega detalle a la tabla con los dias
     private void agregarDetalleTabla() {
         DefaultTableModel modelo = cvista.getModeloTabla();
-        int dia = modelo.getRowCount() + 1; // Calcula el día actual (1, 2, 3...)
+        int dia = modelo.getRowCount() + 1;
 
-        //valida si supera los días del viaje
         int totalDias = 0;
         try {
             totalDias = Integer.parseInt(cvista.getTxtDiasAutomatico().getText());
@@ -182,8 +178,33 @@ public class CotizacionControlador {
             JOptionPane.showMessageDialog(cvista, "Superó el límite de días del viaje.");
             return;
         }
+        
+        //cantidad de personas sea mayor a 0
+        int cantidad = (int) cvista.getSpnCantidad().getValue();
+        if (cantidad <= 0) {
+            JOptionPane.showMessageDialog(cvista, "La cantidad de personas debe ser mayor a 0.");
+            return;
+        }
 
-        //inserta directamente todos los valores en la tabla
+        //guarda el ID real de la actividad seleccionada
+        int posAct = cvista.getCmbActividades().getSelectedIndex();
+        if (posAct >= 0 && lActividades != null) {
+            int idActividadReal = Integer.parseInt(lActividades.get(posAct)[0]);
+
+            DetalleCotizacion d = new DetalleCotizacion();
+            d.setDia(dia);
+
+            Actividad act = new Actividad();
+            act.setIdActividad(idActividadReal);
+            act.setNombreAct(cvista.getCmbActividades().getSelectedItem().toString());
+            d.setActividad(act);
+
+            d.setCantidadPersona((int) cvista.getSpnCantidad().getValue());
+            d.setPrecioUnitario(Double.parseDouble(cvista.getTxtPrecio()));
+
+            listaDetallesCotizacion.add(d); // Se añade a la lista
+        }
+
         modelo.addRow(new Object[]{
             "Día " + dia,
             cvista.getCmbActividades().getSelectedItem(),
@@ -197,32 +218,14 @@ public class CotizacionControlador {
 
     //limpiar tabla del detalle
     public void limpiarTabla() {
+        listaDetallesCotizacion.clear();
         cvista.getModeloTabla().setRowCount(0);
         actualizarCalculosTotales();
     }
 
     public void actualizarCalculosTotales() {
-        List<DetalleCotizacion> lista = new ArrayList<>();
-        DefaultTableModel modelo = cvista.getModeloTabla();
-
-        int posAct = cvista.getCmbActividades().getSelectedIndex();
-        int idAct = (posAct >= 0 && lActividades != null) ? Integer.parseInt(lActividades.get(posAct)[0]) : 1;
-
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            DetalleCotizacion d = new DetalleCotizacion();
-            d.setDia(i + 1);
-
-            Actividad act = new Actividad();
-            act.setIdActividad(idAct);
-            act.setNombreAct(modelo.getValueAt(i, 1).toString());
-            d.setActividad(act);
-
-            d.setCantidadPersona(Integer.parseInt(modelo.getValueAt(i, 3).toString()));
-            d.setPrecioUnitario(Double.parseDouble(modelo.getValueAt(i, 4).toString()));
-
-            lista.add(d);
-        }
-        cmodelo.setDetalle(lista);
+        // Le pasamos la lista que llenamos en agregarDetalleTabla()
+        cmodelo.setDetalle(listaDetallesCotizacion);
 
         // Asignación de paquete
         if (cvista.getRbTodoIncluido().isSelected()) {
@@ -291,7 +294,6 @@ public class CotizacionControlador {
 
         if (cmodelo.guardar(idCliente, idDestino, cvista.getCbxIVA().isSelected())) {
             JOptionPane.showMessageDialog(cvista, "¡Cotización guardada exitosamente!");
-            limpiarTabla();
         } else {
             JOptionPane.showMessageDialog(cvista, "Error al guardar en la base de datos.");
         }
@@ -321,7 +323,7 @@ public class CotizacionControlador {
     // Método iniciar
     public void iniciar() {
         cvista.getCmbClientes().addActionListener(e -> autocompletarCliente());
-        cvista.getCmbDestinos().addActionListener(e -> cargarActividadesCombo());
+        //cvista.getCmbDestinos().addActionListener(e -> cargarActividadesCombo());
         cvista.getCmbActividades().addActionListener(e -> autocompletarDetallesActividad());
         cvista.getBtnAgregar().addActionListener(e -> agregarDetalleTabla());
         cvista.getSpnCantidad().addChangeListener(e -> calcularSubtotalDetalle());

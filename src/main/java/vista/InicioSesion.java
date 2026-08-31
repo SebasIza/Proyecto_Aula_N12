@@ -12,7 +12,7 @@ import javax.swing.JPasswordField;
  * @author sebaa
  */
 public class InicioSesion extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(InicioSesion.class.getName());
 
     /**
@@ -86,29 +86,18 @@ public class InicioSesion extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     //Encapsulamiento
-    
+    public String getTxtUsuario() {
+        return txtUsuario.getText();
+    }
+
+    public String getPswClave() {
+        return new String(jpsdwContrasena.getPassword());
+    }
+
     public JButton getBtnIniciarSesion() {
         return btnIniciarSesion;
     }
 
-    public void setBtnIniciarSesion(JButton btnIniciarSesion) {
-        this.btnIniciarSesion = btnIniciarSesion;
-    }
-
-    public String getJpsdwContrasena() {
-        return txtUsuario.getText();
-    }
-
-    public void setJpsdwContrasena(String mensaje) {
-        //this.txtUsuario = txtUsuario.setText(mensaje);
-    }
-
-   
-    
-    
-    
-    
-    
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">

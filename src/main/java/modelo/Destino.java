@@ -84,7 +84,7 @@ public class Destino {
     //MÉTODOS DE TRANSACCIONABILIDAD
     
     //insertar clientes
-    public int insertarClientes() {
+    public int insertarDestino() {
         int idGenerado = -1;
         String sentenciaSQL = "{call sp_insertar_destinos(?, ?, ?)}";
         // USO DE TRY-WITH-RESOURCES: 
