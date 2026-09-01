@@ -9,10 +9,12 @@ import controlador.ConexionBDD;
 import controlador.CotizacionControlador;
 import controlador.DestinoControlador;
 import controlador.MenuControlador;
+import controlador.ReporteControlador;
 import controlador.UsuarioControlador;
 import modelo.Cliente;
 import modelo.Cotizacion;
 import modelo.Destino;
+import modelo.Reporte;
 import modelo.Usuario;
 
 /**
@@ -47,11 +49,17 @@ public class Main {
 //        mc.iniciar();
           
 
-          InicioSesion vLogin = new InicioSesion();
-          Usuario mUsuario = new Usuario();
-          UsuarioControlador uc = new UsuarioControlador(vLogin, mUsuario);
-          uc.iniciar();
+//        InicioSesion vLogin = new InicioSesion();
+//        Usuario mUsuario = new Usuario();
+//        UsuarioControlador uc = new UsuarioControlador(vLogin, mUsuario);
+//        uc.iniciar();
 
+
+
+        Reporte rmodelo = new Reporte();
+        ReporteVista rvista = new ReporteVista();
+        ReporteControlador rcontrolador = new ReporteControlador(rmodelo, rvista);
+        rcontrolador.iniciar();
     
             
     }
