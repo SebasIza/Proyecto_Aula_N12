@@ -100,7 +100,9 @@ public class DetalleCotizacion {
 
     //
     public double calcularSubtotalFila() {
+        // Multiplica la cantidad de personas por el precio unitario
         this.subtotalFila = this.cantidadPersona * this.precioUnitario;
+        // Devuelve el resultado calculado para esta actividad
         return this.subtotalFila;
     }
 

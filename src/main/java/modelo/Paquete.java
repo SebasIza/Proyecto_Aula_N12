@@ -50,6 +50,9 @@ public abstract class Paquete {
         this.nombreP = nombreP;
     }
     
+    
+    
+    //Obliga a las clases hijas a definir su propia forma de calcular el cobro extra
     public abstract double calcularExtra(double subtotal);
     
     

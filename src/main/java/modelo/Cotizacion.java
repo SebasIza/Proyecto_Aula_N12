@@ -142,28 +142,28 @@ public class Cotizacion {
     public String toString() {
         return "Cotizacion{" + "idCotizacion=" + idCotizacion + ", cliente=" + cliente + ", usuario=" + usuario + ", destino=" + destino + ", paquete=" + paquete + ", fecha=" + fecha + ", fechaSalida=" + fechaSalida + ", fechaRegreso=" + fechaRegreso + ", dias=" + dias + ", detalle=" + detalle + '}';
     }
-
+    //Pide a la clase Cliente la lista de clientes activos
     public ArrayList<String[]> obtenerClientesActivos() {
         return new Cliente().obtenerClientesActivos();
     }
-
+    // Pide a la clase Destino la lista de destinos activos
     public ArrayList<String[]> obtenerDestinosActivos() {
         return new Destino().obtenerDestinosActivos();
     }
-
+    // Pide a la clase Actividad los tours/actividades de un destino
     public ArrayList<String[]> obtenerActividadesPorDestino(int idDestino) {
         return new Actividad().obtenerActividadesPorDestino(idDestino);
     }
-
+    // Suma el subtotal de todas las actividades agregadas en la lista
     public double calcularSubtotal() {
         double subtotalGeneral = 0;
         for (DetalleCotizacion d : detalle) {
-            subtotalGeneral += d.calcularSubtotalFila(); // Invoca el método de cada fila
+            subtotalGeneral += d.calcularSubtotalFila(); // Suma el valor de cada fila
         }
         return subtotalGeneral;
     }
 
-    //Cobro extra del Paquete 
+    // Calcula el costo extra si hay un paquete asignado
     public double calcularExtraPaquete() {
         if (paquete != null) {
             return paquete.calcularExtra(calcularSubtotal());
@@ -171,7 +171,7 @@ public class Cotizacion {
         return 0.0;
     }
 
-    //IVA (15% sobre Subtotal + Cobro Extra)
+    // Calcula el 15% de IVA sobre la suma del Subtotal + cobroExtra
     public double calcularIVA(boolean aplicaIVA) {
         if (aplicaIVA) {
             return (calcularSubtotal() + calcularExtraPaquete()) * 0.15;
@@ -179,12 +179,12 @@ public class Cotizacion {
         return 0.0;
     }
 
-    //Total Final a Pagar
+    // Suma todo para obtener el Total Final (Subtotal + cobroExtra + IVA)
     public double calcularTotal(boolean aplicaIVA) {
         return calcularSubtotal() + calcularExtraPaquete() + calcularIVA(aplicaIVA);
     }
 
-    //guardar la cabecera
+    //Guarda la cabecera de la cotización y devuelve el ID generado
     public int guardarCabecera(int idCliente, int idUsuario, int idDestino, int idPaquete, boolean aplicaIVA) {
         String sql = "{call sp_insertar_cotizacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         int idGenerado = 0;
@@ -194,7 +194,8 @@ public class Cotizacion {
                 conectado = conectar.conectar();
             }
             CallableStatement cst = conectado.prepareCall(sql);
-
+            
+            // Envía parámetros a MySQL
             cst.setInt(1, idCliente);
             cst.setInt(2, idUsuario);
             cst.setInt(3, idDestino);
@@ -208,48 +209,50 @@ public class Cotizacion {
             cst.setDouble(11, calcularIVA(aplicaIVA));
             cst.setDouble(12, calcularTotal(aplicaIVA));
 
-            // Parámetro de salida (Posición 13)
+            // Indica que el parámetro 13 devolverá el ID
             cst.registerOutParameter(13, java.sql.Types.INTEGER);
 
             cst.execute();
-            idGenerado = cst.getInt(13);
+            idGenerado = cst.getInt(13);// Guarda la ID generada
             cst.close();
 
         } catch (SQLException e) {
             System.err.println("Error al guardar cabecera: " + e.getMessage());
         }
 
-        return idGenerado;
+        return idGenerado;// Devuelve el nuevo ID
     }
 
-    //guardar la lista de detalles
+    //Guarda la lista de actividades asociándolas al ID de la cotización
     public boolean guardarDetalles(int idCotizacion) {
         String sql = "{call sp_insertar_detalle_cotizacion(?, ?, ?, ?, ?, ?)}";
 
         try (CallableStatement cs = conectado.prepareCall(sql)) {
-            for (DetalleCotizacion d : this.detalle) {
+            for (DetalleCotizacion d : this.detalle) {// Recorre cada actividad guardada
                 cs.setInt(1, idCotizacion);
                 cs.setInt(2, d.getActividad() != null ? d.getActividad().getIdActividad() : 1);
                 cs.setInt(3, d.getDia());
                 cs.setInt(4, d.getCantidadPersona());
                 cs.setDouble(5, d.getPrecioUnitario());
                 cs.setDouble(6, d.calcularSubtotalFila());
-                cs.executeUpdate();
+                cs.executeUpdate();// Inserta la actividad en la BDD
             }
-            return true;
+            return true;// Exitoso
         } catch (SQLException e) {
             System.err.println("Error al guardar detalles: " + e.getMessage());
-            return false;
+            return false;// Falló
         }
     }
 
-    //método principal que coordina ambos procedimientos
+    //Coordina el guardado completo (primero la cabecera, luego los detalles)
     public boolean guardar(int idCliente, int idDestino, boolean aplicaIVA) {
-        int idUsuario = 1;
-        int idPaquete = 1;
-
+        int idUsuario = 1;// Usuario por defecto
+        int idPaquete = 1;// Paquete por defecto
+        
+        //Guarda la cabecera y obtiene su ID
         int idGenerado = guardarCabecera(idCliente, idUsuario, idDestino, idPaquete, aplicaIVA);
-
+        
+        // Si se guardó la cabecera, guarda los detalles usando ese ID
         if (idGenerado > 0) {
             this.idCotizacion = idGenerado;
             return guardarDetalles(idGenerado);

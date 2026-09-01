@@ -90,26 +90,27 @@ public class Actividad {
     }
     
     //Obtener actividades por destino
+    
     public ArrayList<String[]> obtenerActividadesPorDestino(int idDestino) {
-        ArrayList<String[]> lista = new ArrayList<>();
+        ArrayList<String[]> lista = new ArrayList<>();// Crea la lista vacía
         String sql = "{call sp_consultar_actividades_por_destino(?)}";
 
         try (CallableStatement ejecutar = conectado.prepareCall(sql)) {
-            ejecutar.setInt(1, idDestino);
-            try (ResultSet res = ejecutar.executeQuery()) {
-                while (res.next()) {
+            ejecutar.setInt(1, idDestino);// Pasa el ID del destino
+            try (ResultSet res = ejecutar.executeQuery()) { // Trae los datos de la base de datos
+                while (res.next()) {// Lee fila por fila
                     String[] registro = new String[4];
                     registro[0] = res.getInt(1) + "";     //id actividad
                     registro[1] = res.getString(2);       //nombre actividad
                     registro[2] = res.getString(3);       //proveedor
                     registro[3] = res.getDouble(4) + "";  //precio unitario
-                    lista.add(registro);
+                    lista.add(registro); // Guarda en la lista
                 }
             }
         } catch (SQLException e) {
             System.err.println("Error al consultar actividades por destino: " + e.getMessage());
         }
-        return lista;
+        return lista; // Devuelve la lista llena
     }
     
     

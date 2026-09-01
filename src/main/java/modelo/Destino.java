@@ -85,22 +85,22 @@ public class Destino {
     
     //insertar clientes
     public int insertarDestino() {
-        int idGenerado = -1;
+        int idGenerado = -1; // Guarda el ID que devolverá MySQL
         String sentenciaSQL = "{call sp_insertar_destinos(?, ?, ?)}";
         // USO DE TRY-WITH-RESOURCES: 
         // El CallableStatement se cerrará automáticamente al finalizar la ejecución.
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            // 1. Mapeo de parámetros de entrada (IN)          
+            // Envía el nombre y país del destino al SP       
             ejecutar.setString(1, nombre);
             ejecutar.setString(2, pais);
 
-            // 2. Parámetro de salida (OUT idCliente)
+            // Indica que la posición 3 devolverá el ID generado
             ejecutar.registerOutParameter(3, Types.INTEGER);
 
-            // 3. Ejecutar el Stored Procedure
+            // Ejecuta la inserción
             ejecutar.execute();
 
-            // 4. Recuperar la Primary Key recién insertada
+            // Obtiene el nuevo ID
             idGenerado = ejecutar.getInt(3);
 
             if (idGenerado > -1) {
@@ -114,31 +114,30 @@ public class Destino {
             System.err.println("Error en el conector MySQL JDBC: " + e.getMessage());
         }
 
-        return idGenerado;
+        return idGenerado; // Devuelve el nuevo ID (-1 si hubo error)
 
     }
 
     //obtener destinos
     public ArrayList<String[]> obtenerDestinos() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
+        ArrayList<String[]> lregistros = new ArrayList<>(); // Crea la lista vacía
         String sentenciaSQL = "{call sp_consultar_destinos()}";
 
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ResultSet res = ejecutar.executeQuery();
+            ResultSet res = ejecutar.executeQuery(); // Obtiene los datos
 
-            while (res.next()) {
+            while (res.next()) {// Recorre fila por fila
                 String[] listaDestinos = new String[4];
                 listaDestinos[0] = res.getInt("id_destino") + "";
                 listaDestinos[1] = res.getString("nombre");
                 listaDestinos[2] = res.getString("pais");
                 listaDestinos[3] = res.getString("estado");
-                lregistros.add(listaDestinos);
+                lregistros.add(listaDestinos);// Guarda en la lista
 
             }
 
             ejecutar.close();
-            //conectado.close();
-            return lregistros;
+            return lregistros;// Devuelve la lista con todos los registros
         } catch (SQLException e) {
             System.out.println("------" + e);
         }
@@ -147,23 +146,23 @@ public class Destino {
 
     //obtener destinos activos en el combobox
     public ArrayList<String[]> obtenerDestinosActivos() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
+        ArrayList<String[]> lregistros = new ArrayList<>();// Crea la lista vacía
         String sentenciaSQL = "{call sp_consultar_destinos_activos()}";
 
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ResultSet res = ejecutar.executeQuery();
-            while (res.next()) {
+            ResultSet res = ejecutar.executeQuery();// Obtiene solo los destinos activos
+            while (res.next()) {// Recorre fila por fila
                 String[] listaDestinos = new String[4];
                 listaDestinos[0] = res.getInt("id_destino") + "";
                 listaDestinos[1] = res.getString("nombre");
                 listaDestinos[2] = res.getString("pais");
                 listaDestinos[3] = res.getString("estado");
-                lregistros.add(listaDestinos);
+                lregistros.add(listaDestinos);// Guarda en la lista
             }
         } catch (SQLException e) {
             System.out.println("------" + e);
         }
-        return lregistros;
+        return lregistros;// Devuelve solo destinos activos
     }
     
     
@@ -171,14 +170,15 @@ public class Destino {
     public boolean modificarDestino() {
         String sentenciaSQL = "{call sp_modificar_destinos(?, ?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
+            // Envía el ID y los nuevos valores de nombre y país
             ejecutar.setInt(1, idDestino);
             ejecutar.setString(2, nombre);
             ejecutar.setString(3, pais);
-            ejecutar.execute();
-            return true;
+            ejecutar.execute();// Aplica los cambios
+            return true;// Retorna verdadero si no hubo fallas
         } catch (SQLException e) {
             System.out.println("Error al modificar cliente: " + e.getMessage());
-            return false;
+            return false;// Retorna falso si falló
         }
     }
     
@@ -186,13 +186,13 @@ public class Destino {
     public boolean cambiarEstadoD(String nuevoEstadoD) {
         String sentenciaSQL = "{call sp_cambiar_estado_destino(?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ejecutar.setInt(1, idDestino);
-            ejecutar.setString(2, nuevoEstadoD);
-            ejecutar.execute();
-            return true;
+            ejecutar.setInt(1, idDestino);// ID del destino
+            ejecutar.setString(2, nuevoEstadoD);// "Activo" o "Inactivo"
+            ejecutar.execute();// Actualiza el estado
+            return true;// Retorna verdadero si tuvo éxito
         } catch (SQLException e) {
             System.out.println("Error al cambiar estado: " + e.getMessage());
-            return false;
+            return false;// Retorna falso si falló
         }
     }
 

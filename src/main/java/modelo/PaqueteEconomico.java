@@ -13,6 +13,8 @@ public class PaqueteEconomico extends Paquete {
     public PaqueteEconomico() {
     }
     
+    
+    // Calcula el valor extra del paquete económico
     @Override
     public double calcularExtra(double subtotal) {
         return subtotal * 0.10; //recargo del 10%

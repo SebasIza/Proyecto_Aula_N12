@@ -29,7 +29,7 @@ public class PaqueteTodoIncluido extends Paquete {
 
     
     
-    //Metodo de Regla de Negocio
+    // Calcula el valor extra del paquete todo incluido
     @Override
     public double calcularExtra(double subtotal) {
         return subtotal * 0.25; //recargo del 25%

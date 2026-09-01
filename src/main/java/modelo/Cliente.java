@@ -40,25 +40,24 @@ public class Cliente extends Persona {
     //SP
     //MÉTODOS DE TRANSACCIONABILIDAD
     public int insertarClientes() {
-        int idGenerado = -1;
+        int idGenerado = -1;// Guarda el ID que asignará MySQL
         String sentenciaSQL = "{call sp_insertar_clientes(?, ?, ?, ?, ?, ?)}";
-        // USO DE TRY-WITH-RESOURCES: 
-        // El CallableStatement se cerrará automáticamente al finalizar la ejecución.
+        
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            // 1. Mapeo de parámetros de entrada (IN)          
+            // Envia los datos ingresados al procedimiento de MySQL         
             ejecutar.setString(1, this.getCedula());
             ejecutar.setString(2, this.getNombre());
             ejecutar.setString(3, this.getEmail());
             ejecutar.setString(4, this.getTelefono());
             ejecutar.setString(5, this.getDireccion());
 
-            // 2. Parámetro de salida (OUT idCliente)
+            // Indica que la posición 6 devolverá el ID generado
             ejecutar.registerOutParameter(6, Types.INTEGER);
 
-            // 3. Ejecutar el Stored Procedure
+            // Ejecuta la inserción en la BDD
             ejecutar.execute();
 
-            // 4. Recuperar la Primary Key recién insertada
+            // Recupera el nuevo ID
             idGenerado = ejecutar.getInt(6);
 
             if (idGenerado > -1) {
@@ -72,19 +71,19 @@ public class Cliente extends Persona {
             System.err.println("Error en el conector MySQL JDBC: " + e.getMessage());
         }
 
-        return idGenerado;
+        return idGenerado;// Devuelve el nuevo ID (-1 si falló)
 
     }
 
     //Obtener Clientes
     public ArrayList<String[]> obtenerClientes() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
+        ArrayList<String[]> lregistros = new ArrayList<>(); // Crea la lista vacía
         String sentenciaSQL = "{call sp_consultar_clientes()}";
 
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ResultSet res = ejecutar.executeQuery();
+            ResultSet res = ejecutar.executeQuery(); // Trae los registros
 
-            while (res.next()) {
+            while (res.next()) { // Lee fila por fila
                 String[] listaClientes = new String[7];
                 listaClientes[0] = res.getInt("id_persona") + "";
                 listaClientes[1] = res.getString("nombre");
@@ -93,13 +92,12 @@ public class Cliente extends Persona {
                 listaClientes[4] = res.getString("cedula");
                 listaClientes[5] = res.getString("direccion");
                 listaClientes[6] = res.getString("estado");
-                lregistros.add(listaClientes);
+                lregistros.add(listaClientes);// Guarda en la lista
 
             }
 
             ejecutar.close();
-            //conectado.close();
-            return lregistros;
+            return lregistros; // Devuelve la lista cargada
         } catch (SQLException e) {
             System.out.println("------" + e);
         }
@@ -108,12 +106,12 @@ public class Cliente extends Persona {
 
     // Llenar JComboBox en cotizacion
     public ArrayList<String[]> obtenerClientesActivos() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
-        String sentenciaSQL = "{call sp_consultar_clientes_activos()}";
+        ArrayList<String[]> lregistros = new ArrayList<>();// Crea la lista vacía
+        String sentenciaSQL = "{call sp_consultar_clientes_activos()}";// Consulta a MySQL
 
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ResultSet res = ejecutar.executeQuery();
-            while (res.next()) {
+            ResultSet res = ejecutar.executeQuery();// Trae los clientes activos
+            while (res.next()) {// Lee fila por fila
                 String[] listaClientes = new String[7];
                 listaClientes[0] = res.getInt("id_cliente") + "";
                 listaClientes[1] = res.getString("nombre");
@@ -127,24 +125,25 @@ public class Cliente extends Persona {
         } catch (SQLException e) {
             System.out.println("------" + e);
         }
-        return lregistros;
+        return lregistros;// Devuelve solo activos
     }
 
     //Modificar cliente
     public boolean modificarCliente() {
         String sentenciaSQL = "{call sp_modificar_cliente(?, ?, ?, ?, ?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
+            // Asigna los nuevos datos editados
             ejecutar.setInt(1, this.getIdPersona());
             ejecutar.setString(2, this.getNombre());
             ejecutar.setString(3, this.getEmail());
             ejecutar.setString(4, this.getTelefono());
             ejecutar.setString(5, this.getCedula());
             ejecutar.setString(6, this.getDireccion());
-            ejecutar.execute();
-            return true;
+            ejecutar.execute();// Aplica los cambios
+            return true;// Exitoso
         } catch (SQLException e) {
             System.out.println("Error al modificar cliente: " + e.getMessage());
-            return false;
+            return false;// Falló
         }
     }
 
@@ -152,19 +151,15 @@ public class Cliente extends Persona {
     public boolean cambiarEstado(String nuevoEstado) {
         String sentenciaSQL = "{call sp_cambiar_estado_cliente(?, ?)}";
         try (CallableStatement ejecutar = conectado.prepareCall(sentenciaSQL)) {
-            ejecutar.setInt(1, this.getIdPersona());
-            ejecutar.setString(2, nuevoEstado);
-            ejecutar.execute();
-            return true;
+            ejecutar.setInt(1, this.getIdPersona());// ID del cliente
+            ejecutar.setString(2, nuevoEstado);// "Activo" o "Inactivo"
+            ejecutar.execute();// Actualiza el estado
+            return true;// Exitoso
         } catch (SQLException e) {
             System.out.println("Error al cambiar estado: " + e.getMessage());
-            return false;
+            return false;// Falló
         }
     }
 
-    //Validar cedula ecuatoriana
-    public void indentificacion() {
-        System.out.println("Clase Persona"); //Bloque de codigo personalizado.
-    }
 
 }

@@ -31,7 +31,7 @@ public class MenuControlador {
         ClienteVista vistaClientes = new ClienteVista();
         ClienteControlador control = new ClienteControlador(modelo, vistaClientes);
         control.iniciar(); // Carga los datos de la base de datos en la tabla y activa eventos
-        this.vista.dispose();
+        this.vista.dispose();// Cierra la ventana del menú principal
     }
 
     public void verGestionDestinos() {
@@ -39,14 +39,14 @@ public class MenuControlador {
         DestinoVista vistaDestinos = new DestinoVista();
         DestinoControlador control = new DestinoControlador(modelo, vistaDestinos);
         control.iniciar(); // Carga los datos de la base de datos en la tabla y activa eventos
-        this.vista.dispose();
+        this.vista.dispose();// Cierra la ventana del menú principa
     }
 
     public void iniciar() {
         vista.getBtnGestionClientes().addActionListener(e -> verGestionClientes());
         vista.getBtnGestionDestinos().addActionListener(e -> verGestionDestinos());
-        vista.setVisible(true);
-        vista.setLocationRelativeTo(null);
+        vista.setVisible(true);// Muestra la interfaz del menú
+        vista.setLocationRelativeTo(null);// Centra la ventana en la pantalla
     }
 }
 

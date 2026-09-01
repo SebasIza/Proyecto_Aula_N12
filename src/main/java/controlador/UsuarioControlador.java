@@ -29,26 +29,27 @@ public class UsuarioControlador {
     }
 
     private void acceder() {
-        String user = vista.getTxtUsuario();
-        String clave = vista.getPswClave();
+        String user = vista.getTxtUsuario(); // Recupera el usuario ingresado
+        String clave = vista.getPswClave();// Recupera la contraseña ingresada
 
-        if (!user.isEmpty() && !clave.isEmpty()) {
+        if (!user.isEmpty() && !clave.isEmpty()) {// Valida campos requeridos
             modelo.setUsername(user);
             modelo.setPassword(clave);
-
+            
+            // Ejecuta el procedimiento almacenado para validar las credenciales en MySQL
             int estado = modelo.comprobarCredencialesSp();
 
-            if (estado == 1) {
+            if (estado == 1) {// Credenciales válidas
                 String rol = modelo.getRol();
 
                 if ("Agente de viajes".equalsIgnoreCase(rol)) {
-                    // Redirección directa para el Agente
+                    // Redirección directa al módulo de Cotizaciones para el Agente
                     CotizacionVista cv = new CotizacionVista();
                     Cotizacion cm = new Cotizacion();
                     CotizacionControlador cc = new CotizacionControlador(cm, cv);
                     cc.iniciar();
                 } else if ("Administrador".equalsIgnoreCase(rol)) {
-                    // Redirección al Menú para el Administrador
+                    // Redirección al Menú Principal de gestión para el Administrador
                     MenuVista mv = new MenuVista();
                     MenuControlador mc = new MenuControlador(mv);
                     mc.iniciar();
@@ -57,7 +58,7 @@ public class UsuarioControlador {
                     return; // Cancela y mantiene el login abierto
                 }
 
-                // Se cierra la ventana de Login SOLO si el ingreso fue exitoso
+                // Se cierra la ventana de login solo si el ingreso fue exitoso
                 vista.dispose();
             } else {
                 JOptionPane.showMessageDialog(null, "Credenciales incorrectas");
@@ -70,6 +71,6 @@ public class UsuarioControlador {
     public void iniciar() {
         vista.getBtnIniciarSesion().addActionListener(e -> acceder());
         vista.setVisible(true);
-        vista.setLocationRelativeTo(null);
+        vista.setLocationRelativeTo(null);// Centra la interfaz en pantalla
     }
 }

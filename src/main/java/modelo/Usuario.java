@@ -82,18 +82,20 @@ public class Usuario extends Persona {
     public int comprobarCredencialesSp() {
         String sql = "{CALL sp_validar_usuario(?, ?)}";
         try {
+            // Verifica que la conexión a MySQL esté activa
             if (conectado == null || conectado.isClosed()) {
                 conectado = conectar.conectar();
             }
 
             CallableStatement cs = conectado.prepareCall(sql);
-            cs.setString(1, this.username);
-            cs.setString(2, this.password);
+            cs.setString(1, this.username);// Envía el usuario ingresado
+            cs.setString(2, this.password);// Envía la contraseña ingresada
 
-            resultado = cs.executeQuery();
+            resultado = cs.executeQuery();// Ejecuta la validación
+            //Si MySQL devuelve un registro, el usuario y contraseña son correctos
             if (resultado.next()) {
-                this.idUsuario = resultado.getInt("id_usuario");
-                this.rol = resultado.getString("rol");
+                this.idUsuario = resultado.getInt("id_usuario");// Guarda la ID del usuario
+                this.rol = resultado.getString("rol");// Guarda el rol asignado
                 return 1; // Credenciales correctas
             }
         } catch (SQLException e) {

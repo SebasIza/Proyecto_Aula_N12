@@ -180,6 +180,7 @@ public class CotizacionVista extends javax.swing.JFrame {
 
         jLabel14.setText("Proveedor");
 
+        txtProveedor.setEditable(false);
         txtProveedor.addActionListener(this::txtProveedorActionPerformed);
 
         jLabel15.setText("% Paquete");
