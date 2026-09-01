@@ -23,7 +23,7 @@ SET @@SESSION.SQL_LOG_BIN= 0;
 -- GTID state at the beginning of the backup 
 --
 
-SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '44bfafba-d18d-11f0-b615-1099cc34a084:1-2686';
+SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '44bfafba-d18d-11f0-b615-1099cc34a084:1-2694';
 
 --
 -- Table structure for table `actividades`
@@ -99,7 +99,7 @@ CREATE TABLE `clientes` (
   PRIMARY KEY (`id_cliente`),
   UNIQUE KEY `id_persona` (`id_persona`),
   CONSTRAINT `clientes_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id_persona`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -108,7 +108,7 @@ CREATE TABLE `clientes` (
 
 LOCK TABLES `clientes` WRITE;
 /*!40000 ALTER TABLE `clientes` DISABLE KEYS */;
-INSERT INTO `clientes` VALUES (1,1),(2,2),(3,3),(4,7),(5,8),(6,9),(7,10),(8,11),(9,12);
+INSERT INTO `clientes` VALUES (1,1),(2,2),(3,3),(4,7),(5,8),(6,9),(7,10),(8,11),(9,12),(10,13);
 /*!40000 ALTER TABLE `clientes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -279,7 +279,7 @@ CREATE TABLE `personas` (
   `estado` varchar(20) DEFAULT 'Activo',
   PRIMARY KEY (`id_persona`),
   UNIQUE KEY `cedula` (`cedula`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -288,7 +288,7 @@ CREATE TABLE `personas` (
 
 LOCK TABLES `personas` WRITE;
 /*!40000 ALTER TABLE `personas` DISABLE KEYS */;
-INSERT INTO `personas` VALUES (1,'1002003001','Carlos Andrade','carlos.andrade@email.com','0991234567','Av. Amazonas N24-12, Quito','Activo'),(2,'1002003002','María Benítez','maria.benitez@email.com','0997654321','Calle Bolívar 45, Ibarra','Activo'),(3,'1002003003','Juan Delgado','juan.delgado@email.com','0981122334','Av. España 101, Cuenca','Activo'),(4,'1002003004','Administrador Principal','admin@viajes.com','0990000001','Oficina Central','Activo'),(5,'1002003005','Sebastián Agente','sebastian@viajes.com','0990000002','Oficina Central','Activo'),(6,'1002003006','Ana Torres Agente','ana.torres@viajes.com','0990000003','Oficina Norte','Activo'),(7,'1004827943','Sebas','sebas@gmail.com','0987654321','Av. Bolivar','Inactivo'),(8,'1004567894','test02','tes02@gmail.com','09999999','Av. test02','Inactivo'),(9,'111122222','test03','tes03@gmail.com','08888888','direcciontest','Activo'),(10,'1002003000','Luis','luis@gmail.com','0987654123','av. benavides','Activo'),(11,'1710034065','asdads','fasadas','asdsadasd','asdas','Inactivo'),(12,'1003297791','Gaby Valladares','gvalladares@gmail.com','0992037736','Ibarra','Activo');
+INSERT INTO `personas` VALUES (1,'1002003001','Carlos Andrade','carlos.andrade@email.com','0991234567','Av. Amazonas N24-12, Quito','Activo'),(2,'1002003002','María Benítez','maria.benitez@email.com','0997654321','Calle Bolívar 45, Ibarra','Activo'),(3,'1002003003','Juan Delgado','juan.delgado@email.com','0981122334','Av. España 101, Cuenca','Activo'),(4,'1002003004','Administrador Principal','admin@viajes.com','0990000001','Oficina Central','Activo'),(5,'1002003005','Sebastián Agente','sebastian@viajes.com','0990000002','Oficina Central','Activo'),(6,'1002003006','Ana Torres Agente','ana.torres@viajes.com','0990000003','Oficina Norte','Activo'),(7,'1004827943','Sebas','sebas@gmail.com','0987654321','Av. Bolivar','Inactivo'),(8,'1004567894','test02','tes02@gmail.com','09999999','Av. test02','Inactivo'),(9,'111122222','test03','tes03@gmail.com','08888888','direcciontest','Activo'),(10,'1002003000','Luis','luis@gmail.com','0987654123','av. benavides','Activo'),(11,'1710034065','asdads','fasadas','asdsadasd','asdas','Inactivo'),(12,'1003297791','Gaby Valladares','gvalladares@gmail.com','0992037736','Ibarra','Activo'),(13,'1313456780','Luisa','luisa@gmail.com','0987654324','luisa 123','Activo');
 /*!40000 ALTER TABLE `personas` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -525,7 +525,7 @@ BEGIN
     INSERT INTO personas (cedula, nombre, correo, telefono, direccion, estado)
     VALUES (p_cedula, p_nombre, p_correo, p_telefono, p_direccion, 'Activo');
 
-    INSERT INTO clientes (id_persona) VALUES (v_id_persona);
+    INSERT INTO clientes (id_persona) VALUES (LAST_INSERT_ID());
     SET p_id = LAST_INSERT_ID();
 END ;;
 DELIMITER ;
@@ -732,7 +732,7 @@ BEGIN
     INNER JOIN clientes cl ON c.id_cliente = cl.id_cliente
     INNER JOIN personas p ON cl.id_persona = p.id_persona
     INNER JOIN destinos d ON c.id_destino = d.id_destino
-    WHERE (p_id_cliente = 0 OR cl.id_persona = p_id_cliente)
+    WHERE (p_id_cliente = 0 OR c.id_cliente = p_id_cliente)
       AND (p_id_destino = 0 OR c.id_destino = p_id_destino)
       AND (p_fecha_inicio = '' OR p_fecha_inicio IS NULL OR c.fecha >= STR_TO_DATE(p_fecha_inicio, '%Y-%m-%d'))
       AND (p_fecha_fin = '' OR p_fecha_fin IS NULL OR c.fecha <= STR_TO_DATE(p_fecha_fin, '%Y-%m-%d'));
@@ -799,4 +799,4 @@ SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-01 17:02:47
+-- Dump completed on 2026-09-01 18:07:55
